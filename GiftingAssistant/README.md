@@ -9,6 +9,7 @@ Daily gift routine planner for Sun Haven — pick NPCs, see loved/liked gift opt
 
 - **Gift roster:** Add any NPC to a per-character daily routine list.
 - **Gift suggestions:** Shows loved and liked gifts from live game data (`NPCGiftTable`) with item icons.
+- **Fog of war (on by default):** Loved and liked gifts stay hidden as **+N ?** until you discover them by giving that item to the NPC. Discoveries are saved per character.
 - **Gifted tracking:** Reads the game's `gaveGiftForDay` flag and lets you mark gifts manually; resets on a new day.
 - **Inventory hints:** Optional indicator for whether you currently hold suggested gifts in your bag.
 - **Priority sorting:** Low / Normal / High / Urgent — gifted NPCs sink to the bottom.
@@ -30,11 +31,22 @@ Configurable in `BepInEx/config/GiftingAssistant.cfg`.
 | Hotkeys | ToggleKey | G | Window toggle key |
 | Hotkeys | RequireCtrl | true | Require Ctrl with toggle key |
 | Display | ShowInventoryPossession | true | Show bag counts for suggested gifts |
+| Display | FogOfWar | true | Hide each NPC's loved/liked gifts until you've given them that item. Set to **false** to see every gift right away. |
 | Display | UIScale | 1.0 | Window scale |
 | Saving | AutoSave | true | Periodic autosave |
 | Saving | AutoSaveInterval | 60 | Autosave interval (seconds) |
 | Integrations | ReminderMode | RosterOnly | **RosterOnly** = track gifts in this mod's daily roster (priorities, gifted-today). **PushToTodo** = same roster plus **+Todo** on each row when Sun Haven Todo is installed. Legacy `UseTodoIntegration = true` migrates to PushToTodo on first load. |
 | Integrations | UseAlmanacIntegration | true | When Haven's Almanac is installed, share gift roster progress (pending count, priorities) with its HUD, dashboard, and daily briefing. Off = keep roster data private. |
+
+### Turning off fog of war
+
+Fog of war is **on by default**. To see every NPC's loved and liked gifts right away:
+
+1. Open `BepInEx/config/GiftingAssistant.cfg` (it is created the first time you launch the game with the mod).
+2. Under `[Display]`, change `FogOfWar = true` to `FogOfWar = false`.
+3. Save the file. The change applies the next time you launch the game, or immediately if you change it with an in-game config manager.
+
+Gifts you give are still remembered while fog of war is off, so turning it back on later only hides what you haven't given yet.
 
 Per-character roster saves to `BepInEx/config/com.azraelgodking.giftingassistant/<Character>_giftroster.json`.
 
