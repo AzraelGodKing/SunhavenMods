@@ -51,6 +51,64 @@ namespace HavensMirror.Gallery
 
         public static string SharedFolder => Path.Combine(GalleryRoot, SharedFolderName);
 
+        public static string NpcFolderName
+        {
+            get
+            {
+                string name = MirrorOptions.NpcFolderName?.Value;
+                return string.IsNullOrWhiteSpace(name) ? "_npcs" : name.Trim();
+            }
+        }
+
+        /// <summary>gallery/_npcs/ — one subfolder (or one image) per NPC.</summary>
+        public static string NpcRoot
+        {
+            get
+            {
+                string exact = Path.Combine(GalleryRoot, NpcFolderName);
+                if (Directory.Exists(exact))
+                    return exact;
+
+                string match = FindLooseSubfolder(GalleryRoot, NpcFolderName, "_npcs", "npcs", "npc");
+                return match ?? exact;
+            }
+        }
+
+        /// <summary>
+        /// The folder for <paramref name="npcName"/> under <see cref="NpcRoot"/>, matched the same loose way
+        /// as character folders ("Mr Kitty", "mr_kitty", "MrKitty"). Returns the exact (possibly missing) path
+        /// when nothing matches.
+        /// </summary>
+        public static string ResolveNpcFolder(string npcName)
+        {
+            string root = NpcRoot;
+            string exact = Path.Combine(root, SanitizeFolderName(npcName));
+            if (string.IsNullOrWhiteSpace(npcName) || Directory.Exists(exact))
+                return exact;
+
+            string match = FindLooseSubfolder(root, npcName, SanitizeFolderName(npcName));
+            return match ?? exact;
+        }
+
+        /// <summary>
+        /// A single image placed straight in <see cref="NpcRoot"/> and named after the NPC
+        /// (gallery/_npcs/Lynn.png), or null.
+        /// </summary>
+        public static string FindNpcSingleImage(string npcName)
+        {
+            string key = LooseKey(npcName);
+            if (key.Length == 0)
+                return null;
+
+            foreach (string path in ListImageFiles(NpcRoot))
+            {
+                if (LooseKey(StripImageExtensions(Path.GetFileName(path))) == key)
+                    return path;
+            }
+
+            return null;
+        }
+
         public static string FileNameFor(LookSlot slot)
         {
             switch (slot)
@@ -244,7 +302,7 @@ namespace HavensMirror.Gallery
             return null;
         }
 
-        private static string LooseKey(string name)
+        internal static string LooseKey(string name)
         {
             if (string.IsNullOrEmpty(name))
                 return string.Empty;
@@ -277,6 +335,46 @@ namespace HavensMirror.Gallery
 
             dirs.Sort(StringComparer.OrdinalIgnoreCase);
             return dirs;
+        }
+
+        private static void WriteNpcHowto()
+        {
+            string root = NpcRoot;
+            CharacterSaveStore.EnsureDirectory(root);
+            File.WriteAllText(Path.Combine(root, "HOWTO.txt"),
+                "Haven's Mirror - NPC portraits\n" +
+                "==============================\n" +
+                "\n" +
+                "Put images in a folder named after the NPC to replace that NPC's dialogue portrait.\n" +
+                "NPCs without images here keep their original portrait.\n" +
+                "\n" +
+                "Where images go\n" +
+                "---------------\n" +
+                "  " + NpcFolderName + "/<NpcName>/spring.png   (same look names as your own portrait)\n" +
+                "  " + NpcFolderName + "/<NpcName>.png          (one image used for every look)\n" +
+                "\n" +
+                "Folders appear here automatically, named after each NPC you talk to, so you can\n" +
+                "see the exact name the game uses. Empty folders are ignored.\n" +
+                "Folder names match loosely (case, spaces, '_' and '-'), and images inside a\n" +
+                "subfolder of an NPC's folder are found too.\n" +
+                "\n" +
+                "File names\n" +
+                "----------\n" +
+                "  spring.png    everyday / spring (default)\n" +
+                "  summer.png\n" +
+                "  autumn.png\n" +
+                "  winter.png\n" +
+                "  vows.png      wedding / ceremony\n" +
+                "  shore.png     swimsuit / beach\n" +
+                "  costume.png   halloween / costume\n" +
+                "\n" +
+                "Missing looks reuse the first image in the folder. If no file uses one of these\n" +
+                "names, the first image is used for every look. The image is fitted inside the\n" +
+                "original portrait's frame, keeping its shape. .jpg also works.\n" +
+                "The same image is shown for every expression (happy, sad, ...).\n" +
+                "\n" +
+                "Reload with Ctrl+F8 after adding or changing images.\n" +
+                "Search BepInEx/LogOutput.log for [NPC] to see which folder was used for each NPC.\n");
         }
 
         public static void EnsureStarterLayout(Action<string> logInfo = null)
@@ -330,8 +428,13 @@ namespace HavensMirror.Gallery
                     "No restart needed. On some laptops F8 needs the Fn key.\n" +
                     "\n" +
                     "Still nothing? Open BepInEx/LogOutput.log and search for [Gallery]. It lists the exact\n" +
-                    "folders the mod checked and the files it found there.\n");
+                    "folders the mod checked and the files it found there.\n" +
+                    "\n" +
+                    "NPC portraits\n" +
+                    "-------------\n" +
+                    "To replace an NPC's portrait, see gallery/" + NpcFolderName + "/HOWTO.txt.\n");
 
+                WriteNpcHowto();
                 logInfo?.Invoke($"Gallery ready at '{GalleryRoot}'.");
             }
             catch (Exception ex)
