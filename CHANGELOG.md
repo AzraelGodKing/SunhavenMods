@@ -6,6 +6,9 @@ Notes for **players and release readers**. Per-mod blurbs and upstream metadata 
 
 ## Unreleased
 
+**Haven's Mirror** — custom NPC portraits
+- **New:** Replace any NPC's dialogue portrait with your own image. Put images in `gallery/_npcs/<NpcName>/` using the same file names as your own portrait (`spring.png`, `summer.png`, ... `costume.png`), or drop a single `gallery/_npcs/<NpcName>.png` for every look. NPCs without images keep their original portrait. A folder is created for each NPC you talk to so you can see the exact name, and Ctrl+F8 reloads NPC images too. Turn it off with `ReplaceNpcPortraits` under `[NPCs]` in the config.
+
 **Haven's Mirror** — docs leftovers from 1.0.3 (AZR-740)
 - Hub page, Nexus description, and Mod Hub chip now match the already-shipped 1.0.3 behavior: JPG files, doubled extensions, nested folders, loose names, gallery-root fallback, Ctrl+F8 with either Ctrl key, and hiding when the museum bust closes. Copy only; no gameplay change.
 

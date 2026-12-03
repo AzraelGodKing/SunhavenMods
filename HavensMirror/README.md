@@ -18,6 +18,7 @@ Published in [`docs/versions.json`](../docs/versions.json). Player-facing store 
 - The player bust only shows while an NPC portrait is on screen (not on Museum donation or other portrait-less popups) and hides when that portrait closes.
 - Reload with **Ctrl+F8** (either Ctrl key; configurable).
 - Optional `ForcedLook` overrides NPC dialogue bust season / special outfit.
+- NPC portraits: images in `gallery/_npcs/<NpcName>/` (same look file names) or a single `gallery/_npcs/<NpcName>.png` replace that NPC's dialogue portrait. NPCs with no images keep their original portrait. An empty folder is created for each NPC you talk to, so the exact name is visible. The image is fitted inside the vanilla bust frame (aspect kept) and is used for every emote. Toggle with `NPCs.ReplaceNpcPortraits`; folder name is `NPCs.NpcFolderName`.
 
 ## Config
 

@@ -23,6 +23,9 @@ namespace HavensMirror.Dialogue
         private static readonly Dictionary<LookSlot, object> EmoteTables = new Dictionary<LookSlot, object>();
         private static readonly Dictionary<LookSlot, object> EmoteAddressables = new Dictionary<LookSlot, object>();
 
+        /// <summary>Look (season / vows / shore / costume) of the NPC bust most recently set by vanilla.</summary>
+        internal static LookSlot CurrentNpcLook { get; private set; } = LookSlot.Spring;
+
         public static void Apply(Harmony harmony)
         {
             if (_bound)
@@ -177,6 +180,7 @@ namespace HavensMirror.Dialogue
                 // vanilla NPC bust while addressables load. Do NOT treat it as "hide player".
                 bool vows = false, shore = false, costume = false, refreshIgnored = false;
                 ReadLookFlagsFromArgs(__args, ref vows, ref shore, ref costume, ref refreshIgnored);
+                CurrentNpcLook = ForcedLookResolver.ResolveActiveLook(vows, shore, costume);
 
                 // Awake may have missed the panel (or Instance was cleared) — re-attach here.
                 EnsureHudOn(__instance);
@@ -252,6 +256,7 @@ namespace HavensMirror.Dialogue
                 && _bustField.GetValue(dialogueController) is UnityEngine.UI.Image bustImage)
             {
                 hud.BindNpcBust(bustImage);
+                NpcPortraitSwap.EnsureOn(bustImage, dialogueController);
             }
 
             if (created)
@@ -443,7 +448,7 @@ namespace HavensMirror.Dialogue
             return false;
         }
 
-        private static string ReadNpcName(object dialogueController)
+        internal static string ReadNpcName(object dialogueController)
         {
             if (_npcNameField == null || dialogueController == null)
                 return null;

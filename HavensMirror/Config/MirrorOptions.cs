@@ -16,6 +16,8 @@ namespace HavensMirror.Config
         public static ConfigEntry<KeyCode> ReloadKey { get; private set; }
         public static ConfigEntry<bool> NotifyOnReload { get; private set; }
         public static ConfigEntry<bool> CreateStarterFolders { get; private set; }
+        public static ConfigEntry<bool> ReplaceNpcPortraits { get; private set; }
+        public static ConfigEntry<string> NpcFolderName { get; private set; }
 
         public static void Bind(ConfigFile config)
         {
@@ -67,6 +69,19 @@ namespace HavensMirror.Config
                 "CreateStarterFolders",
                 true,
                 "When true: create gallery/_shared (with HOWTO.txt) and auto-create empty gallery/<CharacterName>/ folders from your game saves.");
+
+            ReplaceNpcPortraits = config.Bind(
+                "NPCs",
+                "ReplaceNpcPortraits",
+                true,
+                "When true: an NPC's dialogue portrait is replaced by images in gallery/<NpcFolderName>/<NpcName>/. " +
+                "NPCs with no images there keep their original portrait.");
+
+            NpcFolderName = config.Bind(
+                "NPCs",
+                "NpcFolderName",
+                "_npcs",
+                "Subfolder of the gallery folder that holds one folder per NPC (e.g. gallery/_npcs/Lynn/spring.png).");
         }
     }
 }

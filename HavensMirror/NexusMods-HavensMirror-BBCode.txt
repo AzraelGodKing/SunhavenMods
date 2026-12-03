@@ -11,6 +11,7 @@ Drop custom PNG or JPG bust portraits into a gallery folder and see your farmer 
 [*]Seasonal / special slots: [b]spring.png[/b], [b]summer.png[/b], [b]autumn.png[/b], [b]winter.png[/b], [b]vows.png[/b], [b]shore.png[/b], [b]costume.png[/b] ([b].jpg[/b] also works)
 [*]Player bust anchors on the left opposite the NPC, sized to match, and hides when that portrait closes (including the Museum donation screen)
 [*]Optional [b]ForcedLook[/b] overrides NPC dialogue bust season / outfit
+[*]Replace NPC portraits too: drop images into [b]gallery/_npcs/NpcName/[/b] (same file names) or a single [b]gallery/_npcs/NpcName.png[/b]. NPCs without images keep their original portrait. A folder appears for each NPC you talk to
 [*]Reload portraits in-game with [b]Ctrl+F8[/b] (either Ctrl key; configurable)
 [/list]
 
@@ -37,6 +38,7 @@ Drop custom PNG or JPG bust portraits into a gallery folder and see your farmer 
 [list]
 [*][b]General.Enabled[/b] - Master toggle
 [*][b]ForcedLook[/b] - Optional NPC bust look override
+[*][b]NPCs.ReplaceNpcPortraits[/b] - Turn custom NPC portraits on or off
 [*][b]Hotkeys[/b] - Portrait reload (default Ctrl+F8)
 [/list]
 
