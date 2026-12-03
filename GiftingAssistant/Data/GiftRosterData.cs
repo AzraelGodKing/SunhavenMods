@@ -47,6 +47,12 @@ namespace GiftingAssistant.Data
         public string CharacterName { get; set; }
         public List<GiftRosterEntry> Entries { get; set; }
 
+        /// <summary>
+        /// Fog of war: item IDs given to each NPC (keyed by normalized NPC name). An NPC's loved or liked
+        /// gift counts as discovered once its ID is here. Covers every NPC, not just rostered ones.
+        /// </summary>
+        public Dictionary<string, List<int>> DiscoveredGifts { get; set; }
+
         /// <summary>In-game date key (e.g. "1_Spring_3") of the last daily reset, so we only reset once per day.</summary>
         public string LastResetDateKey { get; set; }
         public DateTime LastUpdated { get; set; }
@@ -54,6 +60,7 @@ namespace GiftingAssistant.Data
         public GiftRosterData()
         {
             Entries = new List<GiftRosterEntry>();
+            DiscoveredGifts = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
             LastResetDateKey = "";
             LastUpdated = DateTime.Now;
         }
