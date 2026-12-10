@@ -31,9 +31,6 @@ namespace HavensBirthright
         Water
     }
 
-    // AmariVariant enum removed — replaced by game's native Wish.SubRace
-    // SubRace: Default=0, Cat=1, Dog=2, Bird=3, Aquatic=4, GreenReptile=5, OrangeReptile=6
-
     /// <summary>
     /// Types of bonuses that can be applied to races
     /// </summary>
