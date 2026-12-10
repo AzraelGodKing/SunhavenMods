@@ -4,6 +4,10 @@ Internal engineering log: **CI**, **release automation**, **scripts**, **docs in
 
 ---
 
+## 2026-12-10
+
+- **Release tooling leftovers:** Dropped always-false `skip_discord_for_almanac` step output and its two Discord `if` gates in `reusable-release-mod.yml`. Trimmed the RimWorld `About.xml` leftover from `release-publish.yml`. `thevault.extraCsprojPaths` no longer repeats `TheVault/TheVault.csproj` (Abstractions stays; main csproj is versioned by the existing fallback). Same duplicate on Faster Races emptied. Deleted unused `TheVault/changelog.md` (player notes are root `CHANGELOG.md`). No version bump.
+
 ## 2026-11-12
 
 - **Haven's Mirror 1.0.3 leftovers (AZR-740):** Deleted unused `GalleryPaths.FolderHasPortraitFiles` (zero callers after repo-wide grep of C#, XML, translations, Harmony strings, and reflection). Synced player-facing docs (`docs/HavensMirror/HavensMirror.html`, Nexus BBCode, Mod Hub chip) to shipped 1.0.3 behavior already in `HavensMirror/README.md` / `docs/versions.json`. Dropped stale "site mirror" wording from root README (`sync-cloudflare-site-mirror.yml` was removed). No version bump.

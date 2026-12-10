@@ -405,8 +405,7 @@ function Sync-ModVersionEverywhere {
         Update-CsprojVersions -CsprojPath (Join-Path $RepoRoot $rel) -Version $Version
     }
 
-    # Main mod csproj (when it carries Version / AssemblyVersion, e.g. TheVault already in ExtraCsproj;
-    # FasterRaces uses ExtraCsproj; others often omit — still try ModDir.csproj if file contains <Version>)
+    # Main mod csproj when it carries Version / AssemblyVersion (others often omit).
     $mainCsproj = Join-Path $modPath "$modDir.csproj"
     if ((Test-Path $mainCsproj) -and ($Def.ExtraCsproj -notcontains "$modDir\$modDir.csproj")) {
         $raw = Get-Content $mainCsproj -Raw -Encoding utf8
