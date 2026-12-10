@@ -6,6 +6,9 @@ Notes for **players and release readers**. Per-mod blurbs and upstream metadata 
 
 ## Unreleased
 
+**Cleanup** — Senpai's Chest unused dark IMGUI theme
+- The config window no longer builds leftover navy styles it never draws. Nothing you use changes.
+
 **Haven's Mirror** — docs leftovers from 1.0.3 (AZR-740)
 - Hub page, Nexus description, and Mod Hub chip now match the already-shipped 1.0.3 behavior: JPG files, doubled extensions, nested folders, loose names, gallery-root fallback, Ctrl+F8 with either Ctrl key, and hiding when the museum bust closes. Copy only; no gameplay change.
 
