@@ -17,16 +17,9 @@ namespace SunhavenMods.Shared
     public abstract class PersistentRunnerBase : MonoBehaviour
     {
         private bool _wasInGame = false;
-        private float _lastHeartbeat = 0f;
         private string _lastSceneName = "";
         private float _lastSceneCheckTime = 0f;
         private const float SceneCheckInterval = 0.5f;
-
-        /// <summary>
-        /// Interval between heartbeat logs (seconds). Set to 0 to disable.
-        /// Default: 0 (disabled for non-dev mods)
-        /// </summary>
-        protected virtual float HeartbeatInterval => 0f;
 
         /// <summary>
         /// Name used in log messages. Override to customize.
@@ -79,17 +72,6 @@ namespace SunhavenMods.Shared
 
         protected virtual void Update()
         {
-            // Heartbeat logging (optional, for dev tools)
-            if (HeartbeatInterval > 0f)
-            {
-                _lastHeartbeat += Time.deltaTime;
-                if (_lastHeartbeat >= HeartbeatInterval)
-                {
-                    _lastHeartbeat = 0f;
-                    Log($"[{RunnerName}] Heartbeat - still alive");
-                }
-            }
-
             // Scene transition detection (backup polling, throttled to avoid per-frame allocation)
             float now = Time.unscaledTime;
             if (now - _lastSceneCheckTime >= SceneCheckInterval)

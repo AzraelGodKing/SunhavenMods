@@ -48,19 +48,6 @@ namespace SunhavenMods.Shared
             }
         }
 
-        public static ModHealthReport GetReport(string pluginGuid)
-        {
-            if (string.IsNullOrWhiteSpace(pluginGuid))
-                return null;
-
-            lock (Lock)
-            {
-                return ReportsByPluginGuid.TryGetValue(pluginGuid, out var report)
-                    ? report.Clone()
-                    : null;
-            }
-        }
-
         public static string FormatHealthLogLine(ModHealthReport report)
         {
             if (report == null)
