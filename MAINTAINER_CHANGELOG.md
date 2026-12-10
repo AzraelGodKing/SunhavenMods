@@ -4,6 +4,10 @@ Internal engineering log: **CI**, **release automation**, **scripts**, **docs in
 
 ---
 
+## 2026-12-10
+
+- **Birthday HUD leftovers:** Deleted write-only `BirthdayHUD` `_textDark`, `_giftedStyle`, `_universalItemStyle`, and `_separatorTex` (created, never drawn, never destroyed; `DrawSeparator` uses `Texture2D.whiteTexture`). Dropped the unused `Color` argument on `DrawSubHeader` (always used `_universalSubHeaderStyle`). Left the two private `GetSingletonInstance` copies in `Plugin.cs` / `BirthdayManager.cs` — they construct `Wish.SingletonBehaviour<T>.Instance` first; linked `ReflectionHelper.GetSingletonInstance` looks for static `Instance` / `instance` / `_instance` / `Singleton` / `singleton` on the type and does not take that path. Shared `ItemSearch` still has its own SingletonBehaviour lookup for the same reason. No version bump.
+
 ## 2026-11-12
 
 - **Haven's Mirror 1.0.3 leftovers (AZR-740):** Deleted unused `GalleryPaths.FolderHasPortraitFiles` (zero callers after repo-wide grep of C#, XML, translations, Harmony strings, and reflection). Synced player-facing docs (`docs/HavensMirror/HavensMirror.html`, Nexus BBCode, Mod Hub chip) to shipped 1.0.3 behavior already in `HavensMirror/README.md` / `docs/versions.json`. Dropped stale "site mirror" wording from root README (`sync-cloudflare-site-mirror.yml` was removed). No version bump.
