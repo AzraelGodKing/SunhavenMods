@@ -4,6 +4,10 @@ Internal engineering log: **CI**, **release automation**, **scripts**, **docs in
 
 ---
 
+## 2026-12-10
+
+- **Senpai's Chest unused dark IMGUI theme:** `SmartChestUI` still built the old navy/gold styles and textures after the parchment config window became the only draw path. Deleted unread `_windowStyle`, `_labelBoldStyle`, `_labelDimStyle`, `_ruleBoxStyle`, `_ruleTextStyle`, `_removeRuleBtnStyle`, `_textFieldStyle`, `_selectorStyle`, `_selectorActiveStyle`, `_addButtonStyle`, `_dangerButtonStyle`, `_closeBottomButtonStyle`, `_searchResultStyle`, `_searchResultSelectedStyle`, and the textures only they used (`_solidBg`, `_windowBg`, `_ruleBg`, `_btnInactiveTex`, `_btnHoverTex`, `_btnActiveTex`, `_btnActiveHoverTex`, `_redBtnTex`, `_redBtnHoverTex`, `_greenBtnTex`, `_greenBtnHoverTex`, `_fieldBgTex`) plus the colors that only fed those. Kept `_closeButtonStyle` / `_closeBtnTex` (title-bar X) and `_titleStyle` / `_labelStyle` / `_toggleStyle` / `_sectionHeaderStyle` as bases for the live `_chest*` styles. Windows still draw with `_configWindowStyle`. Did not touch unused parchment leftovers (`_chestTitleStyle`, `_chestSectionHeaderStyle`, `_chestParchmentBg`, …). No version bump.
+
 ## 2026-11-12
 
 - **Haven's Mirror 1.0.3 leftovers (AZR-740):** Deleted unused `GalleryPaths.FolderHasPortraitFiles` (zero callers after repo-wide grep of C#, XML, translations, Harmony strings, and reflection). Synced player-facing docs (`docs/HavensMirror/HavensMirror.html`, Nexus BBCode, Mod Hub chip) to shipped 1.0.3 behavior already in `HavensMirror/README.md` / `docs/versions.json`. Dropped stale "site mirror" wording from root README (`sync-cloudflare-site-mirror.yml` was removed). No version bump.
