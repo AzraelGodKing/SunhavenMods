@@ -4,6 +4,10 @@ Internal engineering log: **CI**, **release automation**, **scripts**, **docs in
 
 ---
 
+## 2026-12-10
+
+- **Logging contract (`MOD_LIFECYCLE_AND_LOGGING_CONTRACT` §3):** Demoted leftover non-milestone `LogInfo` to `LogDebug`. The Vault: `ItemPatches` RemoveItem prefix/postfix (every currency spend); `IconCache.LogStatus` (every vault open); SecretGifts ineligible / no Steam / ResetGiftCheck; `VaultSaveSystem.TryGetSteamId` lookup traces (wording now says save filename, not encryption — Steam ID is filename-only since CSVAULT3). Haven Dev Tools: deleted the incomplete Awake `Detected mods` line; `DetectInstalledMods` already logs the full list. Birthright: per-cooldown TidalBlessing farmingData scan traces including "No hoed tiles". Expected-teardown `OnDestroy` in Faster Races, Trinket Fortune, Haven's Respec, SMUT, and Sun Haven Todo now match Birthday Reminder (`LogDebug`; unexpected still `LogWarning`). Did not touch HavensMirror (#203) or GiftingAssistant (#204). No `SharedCodeRevision` bump (log level only). No version bump (`cursor/` branch).
+
 ## 2026-11-12
 
 - **Haven's Mirror 1.0.3 leftovers (AZR-740):** Deleted unused `GalleryPaths.FolderHasPortraitFiles` (zero callers after repo-wide grep of C#, XML, translations, Harmony strings, and reflection). Synced player-facing docs (`docs/HavensMirror/HavensMirror.html`, Nexus BBCode, Mod Hub chip) to shipped 1.0.3 behavior already in `HavensMirror/README.md` / `docs/versions.json`. Dropped stale "site mirror" wording from root README (`sync-cloudflare-site-mirror.yml` was removed). No version bump.

@@ -535,7 +535,7 @@ namespace SunhavenTodo
             string sceneLower = sceneName.ToLowerInvariant();
             bool expectedTeardown = _applicationQuitting || !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
             if (expectedTeardown)
-                Log.LogInfo($"Plugin OnDestroy during expected teardown (scene: {sceneName})");
+                Log.LogDebug($"Plugin OnDestroy during expected teardown (scene: {sceneName})");
             else
                 Log.LogWarning($"[CRITICAL] Plugin OnDestroy outside expected teardown (scene: {sceneName})");
 
@@ -591,7 +591,7 @@ namespace SunhavenTodo
             bool expectedTeardown = !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
             if (expectedTeardown)
             {
-                Plugin.Log?.LogInfo("[PersistentRunner] OnDestroy during app quit/menu unload (expected).");
+                Plugin.Log?.LogDebug("[PersistentRunner] OnDestroy during app quit/menu unload (expected).");
             }
             else
             {

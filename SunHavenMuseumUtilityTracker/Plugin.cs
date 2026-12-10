@@ -343,7 +343,7 @@ namespace SunHavenMuseumUtilityTracker
             string sceneLower = sceneName.ToLowerInvariant();
             bool expectedTeardown = _applicationQuitting || !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
             if (expectedTeardown)
-                Logger.LogInfo($"Plugin OnDestroy during expected teardown (scene: {sceneName})");
+                Logger.LogDebug($"Plugin OnDestroy during expected teardown (scene: {sceneName})");
             else
                 Logger.LogWarning($"[CRITICAL] Plugin OnDestroy outside expected teardown (scene: {sceneName})");
 
@@ -454,7 +454,7 @@ namespace SunHavenMuseumUtilityTracker
             bool expectedTeardown = !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
             if (expectedTeardown)
             {
-                Plugin.Log?.LogInfo("[PersistentRunner] OnDestroy during app quit/menu unload (expected).");
+                Plugin.Log?.LogDebug("[PersistentRunner] OnDestroy during app quit/menu unload (expected).");
             }
             else
             {

@@ -591,7 +591,7 @@ namespace SunhavenMods.Shared
         public static void LogStatus()
         {
             var stats = GetStats();
-            _log?.LogInfo($"[IconCache] Loaded: {stats.loaded}, Loading: {stats.loading}, Failed: {stats.failed}");
+            _log?.LogDebug($"[IconCache] Loaded: {stats.loaded}, Loading: {stats.loading}, Failed: {stats.failed}");
         }
     }
 }
