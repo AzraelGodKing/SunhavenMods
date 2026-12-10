@@ -49,7 +49,7 @@ Multi-mod solution (subset of mods): [`HavensBirthright/HavensBirthright.sln`](H
 | [`SharedUtilities/`](SharedUtilities/) | Shared source linked into mods (VersionChecker, IconCache, etc.) |
 | [`TheVault.Abstractions/`](TheVault.Abstractions/) | Compile-time API surface for soft-dependent mods |
 | [`scripts/`](scripts/) | Maintainer tooling: mod matrix, version sync, stats, build checks, localization (see [`scripts/README.md`](scripts/README.md)) |
-| [`docs/`](docs/) | `versions.json`, mod guides (not a hosted site) |
+| [`docs/`](docs/) | Live hub source for [azraelsmods.com/sun-haven](https://www.azraelsmods.com/sun-haven/) (`versions.json`, mod guides) |
 | [`maintainer-docs/`](maintainer-docs/) | Internal engineering docs (not published) — release process, compatibility contract, lifecycle/save policies |
 | [`.github/workflows/`](.github/workflows/) | CI, release, stats |
 

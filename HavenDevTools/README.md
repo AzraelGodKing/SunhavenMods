@@ -4,7 +4,7 @@ Developer utilities for mod debugging and game state inspection in Sun Haven. No
 
 ## Version
 
-**2.0.1** — published in [`docs/versions.json`](../docs/versions.json). Player-facing store text: [`thunderstore/README.md`](thunderstore/README.md).
+Published in [`docs/versions.json`](../docs/versions.json). Player-facing store text: [`thunderstore/README.md`](thunderstore/README.md).
 
 ## Notes
 

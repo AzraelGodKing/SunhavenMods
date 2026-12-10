@@ -65,7 +65,7 @@ From the active foundation queue — features below reference these:
 - Per-hall completion ETA in the Almanac panel.
 
 ### Sun Haven Todo
-- Recurring tasks (daily/weekly/seasonal resets).
+- Recurring tasks (daily/weekly/seasonal resets). **Shipped** (`TodoManager.ResetRecurringTodos`).
 - Game-calendar due dates with overdue highlighting; surface overdue in the Almanac
   briefing.
 - **Festival prep template pack** (absorbs the parked "Festival prep helper").
@@ -163,8 +163,8 @@ Assistant → Sun Haven Todo templates + Almanac week-ahead planner.
 
 1. **Now (no gates):** Vault transaction ledger; Senpai's Chest item search;
    Trinket Fortune pity meter; Crop Optimizer season-end warning.
-2. **After foundation 1.2:** Todo recurring tasks + due dates; festival templates;
-   Gifting Assistant shopping-list bridge.
+2. **After foundation 1.2:** Todo due dates; festival templates;
+   Gifting Assistant shopping-list bridge. *(Recurring tasks shipped.)*
 3. **After foundation 1.3:** Haven's Ledger (first new mod); S.M.U.T. sell-guard +
    obtainable-now; Almanac weather/festival provider.
 4. **After foundation 1.5:** Haven's Atlas; Dev Tools health panels.
