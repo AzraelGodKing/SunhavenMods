@@ -20,6 +20,27 @@ namespace HavensMirror.Dialogue
         private bool _vanillaPreserveAspect;
         private bool _loggedError;
 
+        // The swap that most recently ran while its bust was on screen, for the switch hotkey.
+        private static NpcPortraitSwap _showing;
+        private static int _showingFrame = -1;
+        private static string _showingNpc;
+
+        /// <summary>
+        /// The NPC whose portrait is on screen right now (dialogue open), or null. Only true for a bust
+        /// that was updated this frame or the last one, so a closed dialogue never answers.
+        /// </summary>
+        public static string ShowingNpcName
+        {
+            get
+            {
+                if (_showing == null || _showing._image == null || !_showing._image.isActiveAndEnabled)
+                    return null;
+                if (Time.frameCount - _showingFrame > 1)
+                    return null;
+                return _showingNpc;
+            }
+        }
+
         public static void EnsureOn(Image bust, object dialogueController)
         {
             if (bust == null)
@@ -37,6 +58,15 @@ namespace HavensMirror.Dialogue
         }
 
         private void OnEnable() => Apply();
+
+        private void OnDisable()
+        {
+            if (ReferenceEquals(_showing, this))
+            {
+                _showing = null;
+                _showingNpc = null;
+            }
+        }
 
         private void LateUpdate() => Apply();
 
@@ -63,6 +93,13 @@ namespace HavensMirror.Dialogue
                 if (MirrorOptions.Enabled != null && MirrorOptions.Enabled.Value)
                 {
                     string npcName = DialogueMirrorBinder.ReadNpcName(_controller);
+                    if (!string.IsNullOrWhiteSpace(npcName))
+                    {
+                        _showing = this;
+                        _showingFrame = Time.frameCount;
+                        _showingNpc = npcName;
+                    }
+
                     want = Plugin.NpcShelf?.Get(npcName, DialogueMirrorBinder.CurrentNpcLook);
                 }
 

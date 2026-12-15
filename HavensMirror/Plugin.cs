@@ -88,6 +88,8 @@ namespace HavensMirror
                 NpcShelf = new NpcPortraitShelf();
             else
                 NpcShelf.Clear();
+            // Re-read portrait-choices.txt in case it was edited by hand.
+            NpcPortraitChoices.Invalidate();
 
             // Re-scan saves on reload so newly created characters get folders without restart.
             SaveSlotFolderSync.EnsureCharacterFolders();
@@ -131,6 +133,8 @@ namespace HavensMirror
                 fallback: null,
                 logWarning: msg => Log?.LogDebug($"[Gallery] Character name resolve failed: {msg}"));
         }
+
+        internal static void Notify(string message) => TryNotify(message);
 
         private static void TryNotify(string message)
         {

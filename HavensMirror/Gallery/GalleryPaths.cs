@@ -4,6 +4,7 @@ using System.IO;
 using System.Reflection;
 using HavensMirror.Config;
 using SunhavenMods.Shared;
+using UnityEngine;
 
 namespace HavensMirror.Gallery
 {
@@ -318,6 +319,9 @@ namespace HavensMirror.Gallery
             return sb.ToString();
         }
 
+        /// <summary>Subfolders of <paramref name="folder"/>, sorted by name; empty when it is missing.</summary>
+        public static List<string> ListSubdirectoriesSorted(string folder) => ListSubdirectories(folder);
+
         private static List<string> ListSubdirectories(string folder)
         {
             var dirs = new List<string>();
@@ -355,8 +359,19 @@ namespace HavensMirror.Gallery
                 "\n" +
                 "Folders appear here automatically, named after each NPC you talk to, so you can\n" +
                 "see the exact name the game uses. Empty folders are ignored.\n" +
-                "Folder names match loosely (case, spaces, '_' and '-'), and images inside a\n" +
-                "subfolder of an NPC's folder are found too.\n" +
+                "Folder names match loosely (case, spaces, '_' and '-').\n" +
+                "\n" +
+                "More than one portrait per NPC\n" +
+                "------------------------------\n" +
+                "  " + NpcFolderName + "/<NpcName>/spring.png          the \"Default\" portrait\n" +
+                "  " + NpcFolderName + "/<NpcName>/Witch/spring.png    a portrait named \"Witch\"\n" +
+                "  " + NpcFolderName + "/<NpcName>/Anime/portrait.png  a portrait named \"Anime\"\n" +
+                "\n" +
+                "Each subfolder of an NPC's folder is one more portrait. While talking to that NPC,\n" +
+                "press " + SwitchHotkeyText() + " to switch to the next one; after the last one comes the\n" +
+                "game's original portrait, then it starts over. Hold Shift as well to go back.\n" +
+                "Your choice is remembered per NPC in " + NpcPortraitChoices.FileName + " (you can edit it:\n" +
+                "NpcName = folder name, Default, or Original).\n" +
                 "\n" +
                 "File names\n" +
                 "----------\n" +
@@ -375,6 +390,20 @@ namespace HavensMirror.Gallery
                 "\n" +
                 "Reload with Ctrl+F8 after adding or changing images.\n" +
                 "Search BepInEx/LogOutput.log for [NPC] to see which folder was used for each NPC.\n");
+        }
+
+        private static string SwitchHotkeyText()
+        {
+            KeyCode key = MirrorOptions.SwitchNpcPortraitKey?.Value ?? KeyCode.None;
+            if (key == KeyCode.None)
+                return "the SwitchNpcPortraitKey hotkey (off in your config)";
+
+            KeyCode modifier = MirrorOptions.SwitchNpcPortraitModifier?.Value ?? KeyCode.None;
+            string mod = modifier == KeyCode.LeftControl || modifier == KeyCode.RightControl ? "Ctrl"
+                : modifier == KeyCode.LeftShift || modifier == KeyCode.RightShift ? "Shift"
+                : modifier == KeyCode.LeftAlt || modifier == KeyCode.RightAlt ? "Alt"
+                : modifier.ToString();
+            return modifier == KeyCode.None ? key.ToString() : mod + "+" + key;
         }
 
         public static void EnsureStarterLayout(Action<string> logInfo = null)
