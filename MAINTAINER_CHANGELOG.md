@@ -26,6 +26,10 @@ Internal engineering log: **CI**, **release automation**, **scripts**, **docs in
 
 - **Haven's Almanac leftover briefing gate (no version bump):** `DailyBriefing.ShowBriefing` dropped `_aggregator.InstalledModCount == 0`. `Plugin.InitializeIntegrations` always registers `RelationshipDataProvider`, so the count is never 0. Live gate remains `HasAnyBriefingContent` (after `RefreshAll`). Left `InstalledModCount` on the aggregator (Haven Dev Tools reflects it). Skipped unused `heart_icon.png` / `RelationshipHeartAssetLoader.HeartIcon` — `RelationshipHeartRenderer.cs` and `RelationshipHeartAssetLoader.cs` are linked into Gifting Assistant as well (#204). No version bump.
 
+## 2026-12-17
+
+- **Museum Tracker unused Description data:** `MuseumSection` / `MuseumBundle` / `MuseumItem` `Description` was only assigned (constructors + `MuseumContent` strings), never read (repo-wide grep of C#, tests, strings, Harmony, XML, reflection). Dropped the property, constructor args, and unused content strings. Deleted narrating comments in `MuseumTrackerUI` CreateTextures/CreateStyles (`Title style - bold and readable`, `Header - darker parchment...`, `Gold trim divider`) and `TodoHUD` `Don't show if main TodoUI is open` (restates the next `if`). Left logging levels for #208. Did not touch #203–#211 files/gaps. No version bump.
+
 ## 2026-11-12
 
 - **Haven's Mirror 1.0.3 leftovers (AZR-740):** Deleted unused `GalleryPaths.FolderHasPortraitFiles` (zero callers after repo-wide grep of C#, XML, translations, Harmony strings, and reflection). Synced player-facing docs (`docs/HavensMirror/HavensMirror.html`, Nexus BBCode, Mod Hub chip) to shipped 1.0.3 behavior already in `HavensMirror/README.md` / `docs/versions.json`. Dropped stale "site mirror" wording from root README (`sync-cloudflare-site-mirror.yml` was removed). No version bump.

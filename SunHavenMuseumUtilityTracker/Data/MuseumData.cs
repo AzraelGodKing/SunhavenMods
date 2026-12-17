@@ -11,16 +11,14 @@ namespace SunHavenMuseumUtilityTracker.Data
     {
         public string Id { get; set; }
         public string Name { get; set; }
-        public string Description { get; set; }
         public List<MuseumBundle> Bundles { get; set; } = new List<MuseumBundle>();
 
         public MuseumSection() { }
 
-        public MuseumSection(string id, string name, string description = "")
+        public MuseumSection(string id, string name)
         {
             Id = id;
             Name = name;
-            Description = description;
         }
     }
 
@@ -32,18 +30,16 @@ namespace SunHavenMuseumUtilityTracker.Data
     {
         public string Id { get; set; }
         public string Name { get; set; }
-        public string Description { get; set; }
         public string SectionId { get; set; }
         public List<MuseumItem> Items { get; set; } = new List<MuseumItem>();
 
         public MuseumBundle() { }
 
-        public MuseumBundle(string id, string name, string sectionId, string description = "")
+        public MuseumBundle(string id, string name, string sectionId)
         {
             Id = id;
             Name = name;
             SectionId = sectionId;
-            Description = description;
         }
     }
 
@@ -57,19 +53,17 @@ namespace SunHavenMuseumUtilityTracker.Data
         public string Name { get; set; }
         public string BundleId { get; set; }
         public int GameItemId { get; set; }
-        public string Description { get; set; }
         public ItemRarity Rarity { get; set; }
 
         public MuseumItem() { }
 
-        public MuseumItem(string id, string name, string bundleId, int gameItemId, ItemRarity rarity = ItemRarity.Common, string description = "")
+        public MuseumItem(string id, string name, string bundleId, int gameItemId, ItemRarity rarity = ItemRarity.Common)
         {
             Id = id;
             Name = name;
             BundleId = bundleId;
             GameItemId = gameItemId;
             Rarity = rarity;
-            Description = description;
         }
     }
 

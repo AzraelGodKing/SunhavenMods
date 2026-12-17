@@ -349,7 +349,6 @@ namespace SunHavenMuseumUtilityTracker.UI
             // Main window - warm parchment with wood border
             _windowBackground = MakeParchmentTexture(32, 128, _parchment, _parchmentLight, _borderDark, 4);
 
-            // Header - darker parchment with gold trim feel
             _headerBackground = MakeGradientTex(8, 64, _parchmentDark, _parchment);
 
             // Tab textures
@@ -397,7 +396,6 @@ namespace SunHavenMuseumUtilityTracker.UI
                 border = new RectOffset(border, border, border, border)
             };
 
-            // Title style - bold and readable
             _titleStyle = new GUIStyle(GUI.skin.label)
             {
                 fontSize = ScaledFont(26),
@@ -719,7 +717,6 @@ namespace SunHavenMuseumUtilityTracker.UI
             // Header area
             DrawHeader();
 
-            // Gold trim divider
             DrawGoldDivider();
 
             GUILayout.Space(Scaled(14));
