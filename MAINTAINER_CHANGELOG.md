@@ -22,6 +22,10 @@ Internal engineering log: **CI**, **release automation**, **scripts**, **docs in
 
 - **Link-checker / review-doc leftovers:** Deleted unused `modDirs` (and its no-op `existsSync(path.join(...) || path.join(...))` branch) from `scripts/build/check-sharedutilities-links.mjs`; `findCsprojs` is the live scan. Marked foundation 1.5 ReflectionProbe and 1.10 repo hygiene Done in `mod-review-foundation-active-2026-07-04.md` (AZR-254 / #145; `docs/styles.css` already deleted). 1.3 IconCache is Done (AZR-246); UiStyle still Pending. Retargeted `mod-review-2026-07-02.md` to `maintainer-docs/ATOMIC_SAVE_POLICY.md`. No version bump.
 
+## 2026-12-17
+
+- **Haven's Almanac leftover briefing gate (no version bump):** `DailyBriefing.ShowBriefing` dropped `_aggregator.InstalledModCount == 0`. `Plugin.InitializeIntegrations` always registers `RelationshipDataProvider`, so the count is never 0. Live gate remains `HasAnyBriefingContent` (after `RefreshAll`). Left `InstalledModCount` on the aggregator (Haven Dev Tools reflects it). Skipped unused `heart_icon.png` / `RelationshipHeartAssetLoader.HeartIcon` — `RelationshipHeartRenderer.cs` and `RelationshipHeartAssetLoader.cs` are linked into Gifting Assistant as well (#204). No version bump.
+
 ## 2026-11-12
 
 - **Haven's Mirror 1.0.3 leftovers (AZR-740):** Deleted unused `GalleryPaths.FolderHasPortraitFiles` (zero callers after repo-wide grep of C#, XML, translations, Harmony strings, and reflection). Synced player-facing docs (`docs/HavensMirror/HavensMirror.html`, Nexus BBCode, Mod Hub chip) to shipped 1.0.3 behavior already in `HavensMirror/README.md` / `docs/versions.json`. Dropped stale "site mirror" wording from root README (`sync-cloudflare-site-mirror.yml` was removed). No version bump.
