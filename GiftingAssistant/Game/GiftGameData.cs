@@ -491,6 +491,64 @@ namespace GiftingAssistant.Game
         }
 
         /// <summary>
+        /// Reads NPCAI.gaveGiftForDay straight from an NPC instance: 1 = already gifted today, 0 = not yet, -1 = unknown.
+        /// Used by the gift patch to tell an accepted gift from a refused one.
+        /// </summary>
+        public static int ReadGaveGiftForDay(object npc)
+        {
+            InitializeReflection();
+            if (npc == null || _gaveGiftForDayField == null)
+                return -1;
+            try
+            {
+                return _gaveGiftForDayField.GetValue(npc) is bool gifted ? (gifted ? 1 : 0) : -1;
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log?.LogDebug($"[GiftGameData] ReadGaveGiftForDay: {ex.Message}");
+                return -1;
+            }
+        }
+
+        private static Type _itemIdType;
+        private static MethodInfo _itemIdMethod;
+        private static FieldInfo _itemIdField;
+        private static PropertyInfo _itemIdProp;
+
+        /// <summary>Item ID of a Wish.Item (ID() in current builds; id field/property as fallback), or -1.</summary>
+        public static int GetItemId(object item)
+        {
+            if (item == null)
+                return -1;
+            try
+            {
+                var type = item.GetType();
+                if (type != _itemIdType)
+                {
+                    const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
+                    _itemIdType = type;
+                    _itemIdMethod = type.GetMethod("ID", flags, null, Type.EmptyTypes, null);
+                    _itemIdField = _itemIdMethod == null ? (type.GetField("id", flags) ?? type.GetField("_id", flags)) : null;
+                    _itemIdProp = _itemIdMethod == null && _itemIdField == null
+                        ? (type.GetProperty("id", flags) ?? type.GetProperty("ID", flags))
+                        : null;
+                }
+
+                object value = _itemIdMethod != null ? _itemIdMethod.Invoke(item, null)
+                    : _itemIdField != null ? _itemIdField.GetValue(item)
+                    : _itemIdProp?.GetValue(item);
+                if (value == null)
+                    return -1;
+                return value is int i ? i : Convert.ToInt32(value);
+            }
+            catch (Exception ex)
+            {
+                Plugin.Log?.LogDebug($"[GiftGameData] GetItemId: {ex.Message}");
+                return -1;
+            }
+        }
+
+        /// <summary>
         /// Collapses duplicate composite names from the game (e.g. "Darius+Darius" -> "Darius").
         /// </summary>
         public static string NormalizeNpcName(string npcName)

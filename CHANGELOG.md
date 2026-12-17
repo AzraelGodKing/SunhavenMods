@@ -10,6 +10,12 @@ Notes for **players and release readers**. Per-mod blurbs and upstream metadata 
 - **New:** Replace any NPC's dialogue portrait with your own image. Put images in `gallery/_npcs/<NpcName>/` using the same file names as your own portrait (`spring.png`, `summer.png`, ... `costume.png`), or drop a single `gallery/_npcs/<NpcName>.png` for every look. NPCs without images keep their original portrait. A folder is created for each NPC you talk to so you can see the exact name, and Ctrl+F8 reloads NPC images too. Turn it off with `ReplaceNpcPortraits` under `[NPCs]` in the config.
 - **New:** Give an NPC as many portraits as you like and switch between them at will. Each subfolder of an NPC's folder is another portrait (`gallery/_npcs/Lynn/Witch/`, `gallery/_npcs/Lynn/Anime/`). While talking to that NPC, press **Ctrl+F7** to switch to the next one, then the original portrait, then around again (hold Shift to go back). Your pick is remembered for each NPC between sessions in `gallery/_npcs/portrait-choices.txt`. Change the hotkey with `SwitchNpcPortraitKey` / `SwitchNpcPortraitModifier` under `[NPCs]`.
 
+**Gifting Assistant** — fog of war mode
+- **New:** Fog of war is **on by default**. Each NPC's loved and liked gifts stay hidden (shown as **+N ?**) until you discover them by giving that item to the NPC. Discoveries are saved per character, and a gift the NPC refuses (already gifted today) doesn't count.
+- **Turn it off:** open `BepInEx/config/GiftingAssistant.cfg` and set `FogOfWar = false` under `[Display]` to see every gift right away, as before.
+- **Note:** Gifts given before this update aren't known to the mod, so existing characters start with everything hidden.
+- Preferred-gift picks, the Gifts selector, and Sun Haven Todo task icons/descriptions only use discovered gifts while fog of war is on.
+
 **Haven's Mirror** — docs leftovers from 1.0.3 (AZR-740)
 - Hub page, Nexus description, and Mod Hub chip now match the already-shipped 1.0.3 behavior: JPG files, doubled extensions, nested folders, loose names, gallery-root fallback, Ctrl+F8 with either Ctrl key, and hiding when the museum bust closes. Copy only; no gameplay change.
 

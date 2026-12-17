@@ -10,6 +10,7 @@ namespace GiftingAssistant.Game
     /// Resolves which gifts to surface for an NPC: the player's preferred picks when set,
     /// otherwise the game's loved-then-liked lists. Roster rows show all preferred icons;
     /// Sun Haven Todo uses one random preferred (or loved/liked) icon via <see cref="ResolvePrimaryIconId"/>.
+    /// With fog of war on (Display > FogOfWar), only gifts already given to the NPC are surfaced anywhere.
     /// </summary>
     public static class GiftSuggestionResolver
     {
@@ -36,19 +37,45 @@ namespace GiftingAssistant.Game
                 PrimaryIconCache.Remove(key);
         }
 
+        /// <summary>
+        /// Fog of war: the subset of <paramref name="ids"/> this NPC has been given. Returns every ID
+        /// (as a copy) when fog of war is off.
+        /// </summary>
+        public static List<int> FilterDiscovered(string npcName, IList<int> ids)
+        {
+            var result = new List<int>();
+            if (ids == null)
+                return result;
+
+            bool fog = Plugin.StaticFogOfWar;
+            var manager = fog ? Plugin.GetManager() : null;
+            string key = fog ? GiftGameData.NormalizeNpcName(npcName) : null;
+            foreach (int id in ids)
+            {
+                if (id <= 0 || result.Contains(id))
+                    continue;
+                if (fog && (manager == null || !manager.IsGiftDiscovered(key, id)))
+                    continue;
+                result.Add(id);
+            }
+            return result;
+        }
+
+        /// <summary>Loved gift IDs the player may see (all of them unless fog of war hides some).</summary>
+        public static List<int> VisibleLoved(string npcName, GiftNpcInfo info) =>
+            FilterDiscovered(npcName, info?.LovedItemIds);
+
+        /// <summary>Liked gift IDs the player may see (all of them unless fog of war hides some).</summary>
+        public static List<int> VisibleLiked(string npcName, GiftNpcInfo info) =>
+            FilterDiscovered(npcName, info?.LikedItemIds);
+
         /// <summary>All preferred gift IDs for roster row display; empty when none are set.</summary>
         public static List<int> ResolveDisplayGiftIds(GiftRosterEntry entry)
         {
-            var result = new List<int>();
             if (entry?.PreferredGiftIds == null || entry.PreferredGiftIds.Count == 0)
-                return result;
+                return new List<int>();
 
-            foreach (int id in entry.PreferredGiftIds)
-            {
-                if (id > 0 && !result.Contains(id))
-                    result.Add(id);
-            }
-            return result;
+            return FilterDiscovered(entry.NpcName, entry.PreferredGiftIds);
         }
 
         /// <summary>Preferred gift IDs if the player selected any, else loved-then-liked from the game.</summary>
@@ -58,21 +85,15 @@ namespace GiftingAssistant.Game
             if (entry == null)
                 return result;
 
-            if (entry.PreferredGiftIds != null && entry.PreferredGiftIds.Count > 0)
-            {
-                foreach (int id in entry.PreferredGiftIds)
-                {
-                    if (id > 0 && !result.Contains(id))
-                        result.Add(id);
-                }
-                return result;
-            }
+            var preferred = ResolveDisplayGiftIds(entry);
+            if (preferred.Count > 0)
+                return preferred;
 
             var info = GiftGameData.GetNpcInfo(entry.NpcName);
             if (info != null)
             {
-                AddRange(result, info.LovedItemIds);
-                AddRange(result, info.LikedItemIds);
+                AddRange(result, VisibleLoved(entry.NpcName, info));
+                AddRange(result, VisibleLiked(entry.NpcName, info));
             }
             return result;
         }
@@ -124,10 +145,12 @@ namespace GiftingAssistant.Game
         private static string BuildGiftSignature(GiftRosterEntry entry)
         {
             var sb = new StringBuilder();
-            if (entry.PreferredGiftIds != null && entry.PreferredGiftIds.Count > 0)
+            sb.Append(Plugin.StaticFogOfWar ? "f" : "o");
+            var preferred = ResolveDisplayGiftIds(entry);
+            if (preferred.Count > 0)
             {
                 sb.Append("p:");
-                AppendIds(sb, entry.PreferredGiftIds);
+                AppendIds(sb, preferred);
             }
             else
             {
@@ -135,9 +158,9 @@ namespace GiftingAssistant.Game
                 var info = GiftGameData.GetNpcInfo(entry.NpcName);
                 if (info != null)
                 {
-                    AppendIds(sb, info.LovedItemIds);
+                    AppendIds(sb, VisibleLoved(entry.NpcName, info));
                     sb.Append('|');
-                    AppendIds(sb, info.LikedItemIds);
+                    AppendIds(sb, VisibleLiked(entry.NpcName, info));
                 }
             }
 
@@ -159,22 +182,19 @@ namespace GiftingAssistant.Game
 
         private static int PickRandomIconId(GiftRosterEntry entry)
         {
-            if (entry.PreferredGiftIds != null && entry.PreferredGiftIds.Count > 0)
-            {
-                int preferred = PickRandomFromList(entry.PreferredGiftIds);
-                if (preferred > 0)
-                    return preferred;
-            }
+            int preferred = PickRandomFromList(ResolveDisplayGiftIds(entry));
+            if (preferred > 0)
+                return preferred;
 
             var info = GiftGameData.GetNpcInfo(entry.NpcName);
             if (info == null)
                 return -1;
 
-            int loved = PickRandomFromList(info.LovedItemIds);
+            int loved = PickRandomFromList(VisibleLoved(entry.NpcName, info));
             if (loved > 0)
                 return loved;
 
-            return PickRandomFromList(info.LikedItemIds);
+            return PickRandomFromList(VisibleLiked(entry.NpcName, info));
         }
 
         private static int PickRandomFromList(IList<int> ids)

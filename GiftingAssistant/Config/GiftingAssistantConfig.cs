@@ -19,6 +19,7 @@ namespace GiftingAssistant.Config
         public ConfigEntry<KeyCode> ToggleKey { get; }
         public ConfigEntry<bool> RequireCtrl { get; }
         public ConfigEntry<bool> ShowInventoryPossession { get; }
+        public ConfigEntry<bool> FogOfWar { get; }
         public ConfigEntry<bool> AutoSave { get; }
         public ConfigEntry<float> AutoSaveInterval { get; }
         public ConfigEntry<float> UIScale { get; }
@@ -32,6 +33,11 @@ namespace GiftingAssistant.Config
             ToggleKey = config.Bind("Hotkeys", "ToggleKey", KeyCode.G, "Key to toggle the Gifting Assistant window");
             RequireCtrl = config.Bind("Hotkeys", "RequireCtrl", true, "Require Ctrl to be held when pressing the toggle key");
             ShowInventoryPossession = config.Bind("Display", "ShowInventoryPossession", true, "Show how many of each gift item you currently carry in your bag");
+            FogOfWar = config.Bind("Display", "FogOfWar", true,
+                "Fog of war (on by default): each NPC's loved and liked gifts stay hidden until you discover them by giving " +
+                "that item to the NPC. To turn it off and see every loved/liked gift right away, set this to false " +
+                "(edit BepInEx/config/GiftingAssistant.cfg, or use a config manager in game). " +
+                "Gifts are remembered per character even while this is off.");
             AutoSave = config.Bind("Saving", "AutoSave", true, "Automatically save the gift roster periodically");
             AutoSaveInterval = config.Bind("Saving", "AutoSaveInterval", 60f, "Auto-save interval in seconds");
             UIScale = config.Bind("Display", "UIScale", 1f,
