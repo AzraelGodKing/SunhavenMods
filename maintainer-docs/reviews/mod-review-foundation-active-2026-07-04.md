@@ -10,14 +10,14 @@ Work these in order where possible — later items build on earlier extractions.
 |---|------|----------|--------|-------|
 | 1.1 | **CharacterSaveStore** in SharedUtilities | Highest | Done | Todo, Gifting Assistant, SMUT, Senpai's Chest, Birthday Reminder favorites, The Vault (sanitize + atomic bytes); SMUT PlayerPatches |
 | 1.2 | **Shared Todo integration client** | High | Done | Replace 4 diverged copies; mirror TheVault.Abstractions / VaultModApiBridge pattern |
-| 1.3 | **IconCache + UiStyle consolidation** | High | Pending | SMUT → shared IconCache; CropOptimizer + GiftingAssistant → shared UiStyle superset |
+| 1.3 | **IconCache + UiStyle consolidation** | High | Pending | IconCache: Done (AZR-246 / SMUT fork deleted). UiStyle: CropOptimizer + GiftingAssistant still diverged |
 | 1.4 | **Vault CSVAULT3 crypto hardening** | Medium | Done | Random IV/salt per save + HMAC; legacy decrypt chain for migration |
-| 1.5 | **ReflectionProbe helper** | Medium | Pending | Log first failure per call-site; targets CropTileReflection / CropHoverQuery silent catches |
+| 1.5 | **ReflectionProbe helper** | Medium | Done | AZR-254 / #145; CropTileReflection / CropHoverQuery report through `ReflectionProbe.LogOnce` |
 | 1.6 | **Birthright fallback log throttle** | Low | Pending | `BirthrightRunner.cs:435` + audit other `FindObjectsOfType` fallback sites |
 | 1.7 | **IMGUI style allocation audit** | Low | Pending | Confirm no per-frame `new GUIStyle` in SmartChestUI / GiftingWindow OnGUI paths |
 | 1.8 | **Grow test surface** | Medium | Pending | NUnit for GiftSuggestionResolver, BonusTransferRules, CostService, MinimalJsonParser, RelationshipHeartRules |
 | 1.9 | **JSON layer standardization** | Medium | Pending | Shared MinimalJsonParser + writer; keep per-mod DTOs |
-| 1.10 | **Repo hygiene** | Low | In progress | Review docs under `maintainer-docs/reviews/`; verify `.gitignore` for `bin`/`obj`; audit dead `docs/styles.css` |
+| 1.10 | **Repo hygiene** | Low | Done | Reviews under `maintainer-docs/reviews/`; `.gitignore` covers `bin`/`obj`; unused `docs/styles.css` deleted |
 
 ## Already landed (related)
 
