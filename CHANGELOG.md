@@ -25,6 +25,9 @@ Notes for **players and release readers**. Per-mod blurbs and upstream metadata 
 **Cleanup** — logging
 - Routine per-action and expected-teardown traces in The Vault, Haven's Birthright, Haven Dev Tools, Faster Races, Trinket Fortune, Haven's Respec, Museum Utility Tracker, and Sun Haven Todo stay on Debug. Startup, load/save, and major-action lines are unchanged. Nothing you use changes.
 
+**Cleanup follow-up** — Birthday Reminder
+- **Cleanup:** Unused gift-popup HUD styles and a leftover separator texture are gone. Nothing you use changes, and saves are untouched.
+
 **Haven's Mirror** — docs leftovers from 1.0.3 (AZR-740)
 - Hub page, Nexus description, and Mod Hub chip now match the already-shipped 1.0.3 behavior: JPG files, doubled extensions, nested folders, loose names, gallery-root fallback, Ctrl+F8 with either Ctrl key, and hiding when the museum bust closes. Copy only; no gameplay change.
 

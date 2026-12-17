@@ -60,7 +60,6 @@ namespace BirthdayReminder.UI
         private readonly Color _headerColor = new Color(0.75f, 0.35f, 0.45f, 1f);  // Rose/pink
         private readonly Color _borderColor = new Color(0.85f, 0.65f, 0.50f, 1f);  // Gold border
         private readonly Color _textLight = new Color(0.95f, 0.92f, 0.88f);  // Cream text
-        private readonly Color _textDark = new Color(0.25f, 0.20f, 0.15f);
         private readonly Color _giftedColor = new Color(0.5f, 0.85f, 0.5f);  // Bright green
         private readonly Color _ungiftedColor = new Color(1f, 0.75f, 0.3f);  // Gold/amber
         private readonly Color _hintColor = new Color(0.75f, 0.70f, 0.65f);
@@ -73,13 +72,11 @@ namespace BirthdayReminder.UI
         private GUIStyle _windowStyle;
         private GUIStyle _headerStyle;
         private GUIStyle _nameStyle;
-        private GUIStyle _giftedStyle;
         private GUIStyle _hintStyle;
         private GUIStyle _closeButtonStyle;
         private GUIStyle _moreButtonStyle;
         private GUIStyle _giftItemStyle;
         private GUIStyle _sectionHeaderStyle;
-        private GUIStyle _universalItemStyle;
 
         // Cached inline styles (to avoid GC allocations every frame)
         private GUIStyle _statusMessageStyle;
@@ -99,7 +96,6 @@ namespace BirthdayReminder.UI
         private Texture2D _windowBackground;
         private Texture2D _headerBackground;
         private Texture2D _itemBackground;
-        private Texture2D _separatorTex;
 
         private void Awake()
         {
@@ -509,7 +505,7 @@ namespace BirthdayReminder.UI
             if (BirthdayCache.UniversalLoved.Count > 0)
             {
                 GUILayout.Space(Scaled(4));
-                DrawSubHeader(ModLocalization.T("birthday.gift.universalLoved"), _universalColor);
+                DrawSubHeader(ModLocalization.T("birthday.gift.universalLoved"));
                 foreach (var gift in BirthdayCache.UniversalLoved)
                 {
                     DrawGiftItem(gift, _universalColor);
@@ -535,7 +531,7 @@ namespace BirthdayReminder.UI
             if (BirthdayCache.UniversalLiked.Count > 0)
             {
                 GUILayout.Space(Scaled(4));
-                DrawSubHeader(ModLocalization.T("birthday.gift.universalLiked"), _universalColor);
+                DrawSubHeader(ModLocalization.T("birthday.gift.universalLiked"));
                 foreach (var gift in BirthdayCache.UniversalLiked)
                 {
                     DrawGiftItem(gift, _universalColor);
@@ -566,11 +562,10 @@ namespace BirthdayReminder.UI
             GUILayout.EndHorizontal();
         }
 
-        private void DrawSubHeader(string text, Color color)
+        private void DrawSubHeader(string text)
         {
             GUILayout.BeginHorizontal();
             GUILayout.Space(Scaled(12));
-            // Use cached universal sub-header style
             GUILayout.Label(text, _universalSubHeaderStyle);
             GUILayout.EndHorizontal();
         }
@@ -633,7 +628,6 @@ namespace BirthdayReminder.UI
             _windowBackground = MakeTex(4, 4, _bgColor);
             _headerBackground = MakeGradientTex(4, 8, _headerColor, new Color(_headerColor.r * 0.7f, _headerColor.g * 0.7f, _headerColor.b * 0.7f, 1f));
             _itemBackground = MakeTex(4, 4, new Color(0.25f, 0.20f, 0.18f, 0.6f));
-            _separatorTex = MakeTex(1, 1, _borderColor);
         }
 
         private void CreateStyles()
@@ -662,12 +656,6 @@ namespace BirthdayReminder.UI
                 fontStyle = FontStyle.Bold,
                 normal = { textColor = _textLight },
                 alignment = TextAnchor.MiddleLeft
-            };
-
-            _giftedStyle = new GUIStyle(_nameStyle)
-            {
-                fontStyle = FontStyle.Italic,
-                normal = { textColor = new Color(_textLight.r, _textLight.g, _textLight.b, 0.5f) }
             };
 
             _hintStyle = new GUIStyle
@@ -714,11 +702,6 @@ namespace BirthdayReminder.UI
                 fontStyle = FontStyle.Bold,
                 normal = { textColor = _textLight },
                 alignment = TextAnchor.MiddleLeft
-            };
-
-            _universalItemStyle = new GUIStyle(_giftItemStyle)
-            {
-                normal = { textColor = _universalColor }
             };
 
             // Cached inline styles (created once, not every frame)
