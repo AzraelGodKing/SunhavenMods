@@ -91,7 +91,7 @@
     "readmePath": "TheVault",
     "indexDataName": "The Vault",
     "docsPagePath": "TheVault/TheVault.html",
-    "extraCsprojPaths": ["TheVault/TheVault.csproj", "TheVault.Abstractions/TheVault.Abstractions.csproj"],
+    "extraCsprojPaths": ["TheVault.Abstractions/TheVault.Abstractions.csproj"],
     "docsNavNames": ["The Vault"],
     "docsCardNames": ["The Vault"]
   },
@@ -139,7 +139,7 @@
     "readmePath": "FasterRaces",
     "indexDataName": "Faster Races",
     "docsPagePath": "FasterRaces/FasterRaces.html",
-    "extraCsprojPaths": ["FasterRaces/FasterRaces.csproj"],
+    "extraCsprojPaths": [],
     "docsNavNames": ["Faster Races"],
     "docsCardNames": ["Faster Races"]
   },
