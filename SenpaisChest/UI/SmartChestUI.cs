@@ -90,20 +90,10 @@ namespace SenpaisChest.UI
         internal const string GroupSearchFieldControlName = "SmartChestGroupItemSearch";
         internal const string WildcardPatternControlName = "SmartChestWildcardPattern";
 
-        private readonly Color _bgDark = new Color(0.15f, 0.16f, 0.24f, 1f);
-        private readonly Color _borderGold = new Color(0.75f, 0.65f, 0.30f, 1f);
         private readonly Color _goldText = new Color(0.95f, 0.85f, 0.35f, 1f);
         private readonly Color _whiteText = new Color(0.95f, 0.95f, 0.95f, 1f);
-        private readonly Color _dimText = new Color(0.6f, 0.6f, 0.7f, 1f);
-        private readonly Color _greenActive = new Color(0.20f, 0.55f, 0.45f, 1f);
-        private readonly Color _greenHover = new Color(0.25f, 0.65f, 0.52f, 1f);
-        private readonly Color _greenBright = new Color(0.30f, 0.70f, 0.55f, 1f);
         private readonly Color _redDanger = new Color(0.75f, 0.20f, 0.20f, 1f);
         private readonly Color _redHover = new Color(0.85f, 0.28f, 0.28f, 1f);
-        private readonly Color _btnInactive = new Color(0.22f, 0.24f, 0.34f, 1f);
-        private readonly Color _btnHover = new Color(0.30f, 0.32f, 0.44f, 1f);
-        private readonly Color _ruleBoxColor = new Color(0.18f, 0.19f, 0.28f, 1f);
-        private readonly Color _fieldBg = new Color(0.12f, 0.13f, 0.22f, 1f);
         private readonly Color _museumHighlight = new Color(0.35f, 0.65f, 0.85f, 1f);
         private readonly Color _parchmentLight = new Color(0.96f, 0.93f, 0.86f, 0.98f);
         private readonly Color _parchment = new Color(0.92f, 0.87f, 0.78f, 0.97f);
@@ -121,20 +111,8 @@ namespace SenpaisChest.UI
         private readonly Color _innerBorderCrimson = new Color(0.42f, 0.18f, 0.14f, 1f);
 
         // Textures
-        private Texture2D _solidBg;
-        private Texture2D _windowBg;
-        private Texture2D _ruleBg;
-        private Texture2D _btnInactiveTex;
-        private Texture2D _btnHoverTex;
-        private Texture2D _btnActiveTex;
-        private Texture2D _btnActiveHoverTex;
-        private Texture2D _redBtnTex;
-        private Texture2D _redBtnHoverTex;
-        private Texture2D _greenBtnTex;
-        private Texture2D _greenBtnHoverTex;
         private Texture2D _closeBtnTex;
         private Texture2D _closeBtnHoverTex;
-        private Texture2D _fieldBgTex;
         private Texture2D _chestParchmentBg;
         private Texture2D _chestWoodBorderTex;
         private Texture2D _chestRuleBoxTex;
@@ -164,7 +142,6 @@ namespace SenpaisChest.UI
         private Texture2D _configInnerBorderTex;
 
         // Styles
-        private GUIStyle _windowStyle;
         private GUIStyle _titleStyle;
         private GUIStyle _chestTitleStyle;
         private GUIStyle _chestLabelStyle;
@@ -174,21 +151,8 @@ namespace SenpaisChest.UI
         private GUIStyle _chestToggleStyle;
         private GUIStyle _sectionHeaderStyle;
         private GUIStyle _labelStyle;
-        private GUIStyle _labelBoldStyle;
-        private GUIStyle _labelDimStyle;
-        private GUIStyle _ruleBoxStyle;
-        private GUIStyle _ruleTextStyle;
-        private GUIStyle _removeRuleBtnStyle;
         private GUIStyle _closeButtonStyle;
         private GUIStyle _toggleStyle;
-        private GUIStyle _textFieldStyle;
-        private GUIStyle _selectorStyle;
-        private GUIStyle _selectorActiveStyle;
-        private GUIStyle _addButtonStyle;
-        private GUIStyle _dangerButtonStyle;
-        private GUIStyle _closeBottomButtonStyle;
-        private GUIStyle _searchResultStyle;
-        private GUIStyle _searchResultSelectedStyle;
         private GUIStyle _chestRuleBoxStyle;
         private GUIStyle _chestRuleTextStyle;
         private GUIStyle _chestSelectorStyle;
@@ -1374,20 +1338,8 @@ namespace SenpaisChest.UI
         private void CreateTextures()
         {
             DestroyTextures();
-            _solidBg = MakeTex(4, 4, _bgDark);
-            _windowBg = MakeBorderedTex(16, 16, _bgDark, _borderGold, 2);
-            _ruleBg = MakeTex(1, 1, _ruleBoxColor);
-            _btnInactiveTex = MakeTex(1, 1, _btnInactive);
-            _btnHoverTex = MakeTex(1, 1, _btnHover);
-            _btnActiveTex = MakeTex(1, 1, _greenActive);
-            _btnActiveHoverTex = MakeTex(1, 1, _greenHover);
-            _redBtnTex = MakeTex(1, 1, _redDanger);
-            _redBtnHoverTex = MakeTex(1, 1, _redHover);
-            _greenBtnTex = MakeTex(1, 1, _greenActive);
-            _greenBtnHoverTex = MakeTex(1, 1, _greenBright);
             _closeBtnTex = MakeTex(1, 1, _redDanger);
             _closeBtnHoverTex = MakeTex(1, 1, _redHover);
-            _fieldBgTex = MakeTex(1, 1, _fieldBg);
             _chestParchmentBg = MakeParchmentTexture(32, 64, _parchment, _parchmentLight, _borderWood, 3);
             _chestWoodBorderTex = MakeTex(1, 1, _borderWood);
             _chestRuleBoxTex = MakeRoundedRect(16, 16, _parchmentDark, _borderWood, 2);
@@ -1420,20 +1372,8 @@ namespace SenpaisChest.UI
 
         private void DestroyTextures()
         {
-            if (_solidBg != null) Destroy(_solidBg);
-            if (_windowBg != null) Destroy(_windowBg);
-            if (_ruleBg != null) Destroy(_ruleBg);
-            if (_btnInactiveTex != null) Destroy(_btnInactiveTex);
-            if (_btnHoverTex != null) Destroy(_btnHoverTex);
-            if (_btnActiveTex != null) Destroy(_btnActiveTex);
-            if (_btnActiveHoverTex != null) Destroy(_btnActiveHoverTex);
-            if (_redBtnTex != null) Destroy(_redBtnTex);
-            if (_redBtnHoverTex != null) Destroy(_redBtnHoverTex);
-            if (_greenBtnTex != null) Destroy(_greenBtnTex);
-            if (_greenBtnHoverTex != null) Destroy(_greenBtnHoverTex);
             if (_closeBtnTex != null) Destroy(_closeBtnTex);
             if (_closeBtnHoverTex != null) Destroy(_closeBtnHoverTex);
-            if (_fieldBgTex != null) Destroy(_fieldBgTex);
             if (_chestParchmentBg != null) Destroy(_chestParchmentBg);
             if (_chestWoodBorderTex != null) Destroy(_chestWoodBorderTex);
             if (_chestRuleBoxTex != null) Destroy(_chestRuleBoxTex);
@@ -1465,16 +1405,6 @@ namespace SenpaisChest.UI
 
         private void CreateStyles()
         {
-            _windowStyle = new GUIStyle(GUI.skin.window)
-            {
-                padding = new RectOffset(ScaledInt(14), ScaledInt(14), ScaledInt(12), ScaledInt(12)),
-                border = new RectOffset(ScaledInt(2), ScaledInt(2), ScaledInt(2), ScaledInt(2))
-            };
-            _windowStyle.normal.background = _windowBg;
-            _windowStyle.normal.textColor = _whiteText;
-            _windowStyle.onNormal.background = _windowBg;
-            _windowStyle.onNormal.textColor = _whiteText;
-
             _titleStyle = new GUIStyle
             {
                 fontSize = ScaledFont(15),
@@ -1502,35 +1432,6 @@ namespace SenpaisChest.UI
                 wordWrap = true
             };
 
-            _labelBoldStyle = new GUIStyle(_labelStyle) { fontStyle = FontStyle.Bold };
-
-            _labelDimStyle = new GUIStyle(_labelStyle)
-            {
-                fontSize = ScaledFont(12),
-                fontStyle = FontStyle.Italic,
-                normal = { textColor = _dimText }
-            };
-
-            _ruleBoxStyle = new GUIStyle
-            {
-                normal = { background = _ruleBg },
-                padding = new RectOffset(ScaledInt(10), ScaledInt(8), ScaledInt(6), ScaledInt(6)),
-                margin = new RectOffset(ScaledInt(4), ScaledInt(4), ScaledInt(2), ScaledInt(2))
-            };
-
-            _ruleTextStyle = new GUIStyle(_labelStyle) { fontSize = ScaledFont(13) };
-
-            _removeRuleBtnStyle = new GUIStyle
-            {
-                fontSize = ScaledFont(13),
-                fontStyle = FontStyle.Bold,
-                normal = { background = _redBtnTex, textColor = _whiteText },
-                hover = { background = _redBtnHoverTex, textColor = _whiteText },
-                active = { background = _redBtnHoverTex, textColor = _whiteText },
-                alignment = TextAnchor.MiddleCenter,
-                padding = new RectOffset(ScaledInt(2), ScaledInt(2), ScaledInt(2), ScaledInt(2))
-            };
-
             _closeButtonStyle = new GUIStyle
             {
                 fontSize = ScaledFont(14),
@@ -1547,84 +1448,6 @@ namespace SenpaisChest.UI
             _toggleStyle.onNormal.textColor = _whiteText;
             _toggleStyle.hover.textColor = _whiteText;
             _toggleStyle.onHover.textColor = _whiteText;
-
-            _textFieldStyle = new GUIStyle
-            {
-                fontSize = ScaledFont(13),
-                normal = { background = _fieldBgTex, textColor = _whiteText },
-                focused = { background = _fieldBgTex, textColor = _whiteText },
-                padding = new RectOffset(ScaledInt(8), ScaledInt(8), ScaledInt(5), ScaledInt(5)),
-                border = new RectOffset(ScaledInt(2), ScaledInt(2), ScaledInt(2), ScaledInt(2))
-            };
-
-            _selectorStyle = new GUIStyle
-            {
-                fontSize = ScaledFont(12),
-                fontStyle = FontStyle.Bold,
-                normal = { background = _btnInactiveTex, textColor = _whiteText },
-                hover = { background = _btnHoverTex, textColor = _whiteText },
-                active = { background = _btnActiveTex, textColor = _whiteText },
-                alignment = TextAnchor.MiddleCenter,
-                padding = new RectOffset(ScaledInt(8), ScaledInt(8), ScaledInt(5), ScaledInt(5)),
-                margin = new RectOffset(ScaledInt(2), ScaledInt(2), ScaledInt(1), ScaledInt(1))
-            };
-
-            _selectorActiveStyle = new GUIStyle(_selectorStyle)
-            {
-                normal = { background = _btnActiveTex, textColor = _whiteText },
-                hover = { background = _btnActiveHoverTex, textColor = _whiteText }
-            };
-
-            _addButtonStyle = new GUIStyle
-            {
-                fontSize = ScaledFont(14),
-                fontStyle = FontStyle.Bold,
-                normal = { background = _greenBtnTex, textColor = _whiteText },
-                hover = { background = _greenBtnHoverTex, textColor = _whiteText },
-                active = { background = _greenBtnHoverTex, textColor = _whiteText },
-                alignment = TextAnchor.MiddleCenter,
-                padding = new RectOffset(10, 10, 5, 5)
-            };
-
-            _dangerButtonStyle = new GUIStyle
-            {
-                fontSize = ScaledFont(12),
-                fontStyle = FontStyle.Bold,
-                normal = { background = _redBtnTex, textColor = _whiteText },
-                hover = { background = _redBtnHoverTex, textColor = _whiteText },
-                active = { background = _redBtnHoverTex, textColor = _whiteText },
-                alignment = TextAnchor.MiddleCenter,
-                padding = new RectOffset(10, 10, 4, 4)
-            };
-
-            _closeBottomButtonStyle = new GUIStyle
-            {
-                fontSize = ScaledFont(12),
-                fontStyle = FontStyle.Bold,
-                normal = { background = _btnInactiveTex, textColor = _whiteText },
-                hover = { background = _btnHoverTex, textColor = _whiteText },
-                active = { background = _btnHoverTex, textColor = _whiteText },
-                alignment = TextAnchor.MiddleCenter,
-                padding = new RectOffset(10, 10, 4, 4)
-            };
-
-            _searchResultStyle = new GUIStyle
-            {
-                fontSize = ScaledFont(12),
-                normal = { background = _ruleBg, textColor = _whiteText },
-                hover = { background = _btnHoverTex, textColor = _whiteText },
-                active = { background = _btnActiveTex, textColor = _whiteText },
-                alignment = TextAnchor.MiddleLeft,
-                padding = new RectOffset(ScaledInt(8), ScaledInt(8), ScaledInt(3), ScaledInt(3)),
-                margin = new RectOffset(0, 0, ScaledInt(1), ScaledInt(1))
-            };
-
-            _searchResultSelectedStyle = new GUIStyle(_searchResultStyle)
-            {
-                fontStyle = FontStyle.Bold,
-                normal = { background = _btnActiveTex, textColor = _whiteText },
-                hover = { background = _btnActiveHoverTex, textColor = _whiteText }
-            };
 
             _chestToggleStyle = new GUIStyle(_toggleStyle) { fontSize = ScaledFont(14) };
             _chestToggleStyle.normal.textColor = _chestTextDark;
