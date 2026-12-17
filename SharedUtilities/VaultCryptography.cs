@@ -102,7 +102,7 @@ namespace SunhavenMods.Shared
             json = DecryptWithPrimaryKey(cipherData, DeriveKeyPlayerPortable(playerName));
             if (IsVaultJson(json)) return json;
 
-            // 3) Legacy TryLegacyDecryption password strings (header skipped; matches migration intent)
+            // 3) Legacy password strings (header skipped; matches migration intent)
             json = TryLegacyKeyStrings(cipherData, playerName);
             if (IsVaultJson(json)) return json;
 
@@ -114,13 +114,6 @@ namespace SunhavenMods.Shared
             }
 
             json = TryLegacyKeyStrings(cipherData, "Player_" + playerName);
-            return IsVaultJson(json) ? json : null;
-        }
-
-        /// <summary>Public for persistence that still mirrors legacy load order.</summary>
-        public static string TryLegacyDecryption(byte[] encryptedData, string playerName)
-        {
-            string json = TryLegacyKeyStrings(encryptedData, playerName);
             return IsVaultJson(json) ? json : null;
         }
 

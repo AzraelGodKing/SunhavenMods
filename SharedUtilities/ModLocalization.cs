@@ -39,9 +39,6 @@ namespace SunhavenMods.Shared
 
         public static string CurrentLanguage { get; private set; } = "en";
 
-        /// <summary>When true, mod UI stays in English regardless of Sun Haven's language setting.</summary>
-        public static bool ForceEnglish => _forceEnglish;
-
         /// <summary>True when embedded strings were loaded and at least one key is available.</summary>
         public static bool IsReady => _initialized && _tables != null && _tables.Count > 0;
 

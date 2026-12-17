@@ -6,12 +6,8 @@ Each mod remains independently buildable while sharing common patterns.
 
 FILES
 -----
-- PersistentRunnerBase.cs : Base class for MonoBehaviours that survive scene loads
-- SceneRootSurvivor.cs    : Optional Harmony postfix on Scene.GetRootGameObjects so registered DontDestroyOnLoad runners are omitted from unload lists (no third-party Keep Alive mod)
-- SceneHelpers.cs         : Scene detection utilities (menu vs game detection)
-- GUIStyleHelper.cs       : Cached solid Texture2D helpers
-- ReflectionHelper.cs     : Common reflection patterns with Harmony integration
-- TextInputFocusGuard.cs  : Shared “player is typing in chat/console/UI text field” detection so mod hotkeys can defer (CheatEnabler / Quantum Console friendly). Throttled (~0.25s shared cache), reflection cached after first lookup, no per-frame GetComponents. Link UnityEngine.UI and UnityEngine.IMGUIModule; uses 0Harmony for type resolution.
+Every *.cs in this folder is linked into at least one mod (CI: scripts/build/check-sharedutilities-links.mjs).
+Default compile set: SharedUtilities.Baseline.props. Extra files are listed per-mod in each .csproj.
 
 NAMESPACE
 ---------
@@ -31,14 +27,13 @@ Changes to the shared file will affect all mods that link to it.
 
 HOW TO LINK IN .CSPROJ (Manual Method)
 --------------------------------------
-Add to your .csproj file:
+Import the baseline, then add extra files the mod needs:
+
+  <Import Project="..\SharedUtilities\SharedUtilities.Baseline.props" />
 
   <ItemGroup>
     <Compile Include="..\SharedUtilities\PersistentRunnerBase.cs" Link="Shared\PersistentRunnerBase.cs" />
     <Compile Include="..\SharedUtilities\SceneHelpers.cs" Link="Shared\SceneHelpers.cs" />
-    <Compile Include="..\SharedUtilities\GUIStyleHelper.cs" Link="Shared\GUIStyleHelper.cs" />
-    <Compile Include="..\SharedUtilities\ReflectionHelper.cs" Link="Shared\ReflectionHelper.cs" />
-    <Compile Include="..\SharedUtilities\SceneRootSurvivor.cs" Link="Shared\SceneRootSurvivor.cs" />
     <Compile Include="..\SharedUtilities\TextInputFocusGuard.cs" Link="Shared\TextInputFocusGuard.cs" />
   </ItemGroup>
 
@@ -50,7 +45,6 @@ USAGE EXAMPLES
    public class MyModRunner : PersistentRunnerBase
    {
        protected override string RunnerName => "MyMod";
-       protected override float HeartbeatInterval => 30f; // Enable for dev tools
 
        protected override void Log(string msg) => Plugin.Log?.LogInfo(msg);
        protected override void LogWarning(string msg) => Plugin.Log?.LogWarning(msg);
