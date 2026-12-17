@@ -23,7 +23,7 @@ Sun Haven BepInEx mod: per-character vault, encrypted saves, HUD, auto-deposit�
 [*][b]Main window:[/b] IMGUI vault UI — [b]Ctrl+V[/b] or [b]F8[/b]. HUD hides while the window is open.
 [*][b]F7:[/b] Toggle HUD.
 [*]Select a row, enter a quantity, then [b]Withdraw[/b] (vault → bag) or [b]Deposit[/b] (bag → vault). Status text under the buttons reports success or errors.
-[*][b][HUD] Density:[/b] Normal, Compact, or Minimal. [b][HUD] CompactMode[/b] still narrows the bar when Density is Normal. In-game [b]Settings[/b] tab shows HUD density and compact toggle.
+[*][b][HUD] Density:[/b] Normal, Compact, or Minimal. In-game [b]Settings[/b] tab shows HUD density. Existing [b][HUD] CompactMode = true[/b] with Density Normal is migrated once to Compact.
 [/list]
 
 [line]

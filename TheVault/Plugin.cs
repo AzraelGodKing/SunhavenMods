@@ -10,6 +10,7 @@ using HarmonyLib;
 using SunhavenMods.Shared;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
@@ -62,7 +63,6 @@ namespace TheVault
         private ConfigEntry<float> _hudPositionX;
         private ConfigEntry<float> _hudPositionY;
         private ConfigEntry<float> _hudScale;
-        private ConfigEntry<bool> _hudCompactMode;
         private ConfigEntry<string> _hudDensity;
         private ConfigEntry<KeyCode> _hudToggleKey;
         private ConfigEntry<KeyCode> _quickConvertKey;
@@ -410,13 +410,6 @@ namespace TheVault
                     new BepInEx.Configuration.AcceptableValueRange<float>(0.5f, 3.0f))
             );
 
-            _hudCompactMode = ConfigFile.Bind(
-                "HUD",
-                "CompactMode",
-                false,
-                "Legacy: when Density is Normal and this is true, HUD uses Compact spacing. Prefer [HUD] Density."
-            );
-
             _hudDensity = ConfigFile.Bind(
                 "HUD",
                 "Density",
@@ -425,6 +418,7 @@ namespace TheVault
                     "HUD bar density: Normal, Compact, or Minimal.",
                     new AcceptableValueList<string>(new[] { "Normal", "Compact", "Minimal" }))
             );
+            MigrateLegacyHudCompactMode();
 
             _windowScale = ConfigFile.Bind(
                 "Display",
@@ -614,9 +608,6 @@ namespace TheVault
         public static void SetConfigHUDEnabled(bool v) { if (Instance?._enableHUD != null) Instance._enableHUD.Value = v; }
         public static float GetConfigHUDScale() => Instance?._hudScale?.Value ?? 1f;
         public static void SetConfigHUDScale(float v) { if (Instance?._hudScale != null) Instance._hudScale.Value = Mathf.Clamp(v, 0.5f, 3.0f); }
-        public static bool GetConfigHUDCompactMode() => Instance?._hudCompactMode?.Value ?? false;
-        public static void SetConfigHUDCompactMode(bool v) { if (Instance?._hudCompactMode != null) Instance._hudCompactMode.Value = v; }
-
         public static string GetConfigHudDensity() => Instance?._hudDensity?.Value ?? "Normal";
         public static void SetConfigHudDensity(string v)
         {
@@ -625,9 +616,7 @@ namespace TheVault
             Instance._hudDensity.Value = v;
         }
 
-        /// <summary>
-        /// Effective HUD density: <see cref="_hudDensity"/>, with legacy <see cref="_hudCompactMode"/> when density is Normal.
-        /// </summary>
+        /// <summary>HUD density from <see cref="_hudDensity"/> (Normal, Compact, or Minimal).</summary>
         public static VaultHudDensity GetResolvedHudDensity()
         {
             if (Instance == null) return VaultHudDensity.Normal;
@@ -636,10 +625,82 @@ namespace TheVault
                 return VaultHudDensity.Minimal;
             if (string.Equals(raw, "Compact", StringComparison.OrdinalIgnoreCase))
                 return VaultHudDensity.Compact;
-            if (Instance._hudCompactMode != null && Instance._hudCompactMode.Value)
-                return VaultHudDensity.Compact;
             return VaultHudDensity.Normal;
         }
+
+        /// <summary>
+        /// One-shot: leftover <c>[HUD] CompactMode=true</c> with Density Normal becomes Density Compact, then CompactMode is dropped.
+        /// CompactMode is bound only to read the orphaned cfg value, then removed so it is not rewritten.
+        /// </summary>
+        private void MigrateLegacyHudCompactMode()
+        {
+            if (ConfigFile == null || _hudDensity == null)
+                return;
+            if (!CfgHasHudCompactMode(ConfigFile.ConfigFilePath))
+                return;
+
+            var def = new ConfigDefinition("HUD", "CompactMode");
+            bool saveOnSet = ConfigFile.SaveOnConfigSet;
+            ConfigFile.SaveOnConfigSet = false;
+            try
+            {
+                var legacy = ConfigFile.Bind(def, false);
+                if (legacy.Value)
+                {
+                    string density = _hudDensity.Value?.Trim() ?? "";
+                    if (density.Length == 0 || density.Equals("Normal", StringComparison.OrdinalIgnoreCase))
+                    {
+                        _hudDensity.Value = "Compact";
+                        Log?.LogDebug("[The Vault] Migrated [HUD] CompactMode=true to Density=Compact");
+                    }
+                }
+
+                ConfigFile.Remove(def);
+            }
+            finally
+            {
+                ConfigFile.SaveOnConfigSet = saveOnSet;
+            }
+
+            ConfigFile.Save();
+        }
+
+        private static bool CfgHasHudCompactMode(string path)
+        {
+            if (string.IsNullOrEmpty(path) || !File.Exists(path))
+                return false;
+
+            try
+            {
+                string section = "";
+                foreach (string rawLine in File.ReadAllLines(path))
+                {
+                    string line = rawLine.Trim();
+                    if (line.Length == 0 || line.StartsWith("#"))
+                        continue;
+                    if (line.StartsWith("[") && line.EndsWith("]"))
+                    {
+                        section = line.Substring(1, line.Length - 2);
+                        continue;
+                    }
+
+                    int eq = line.IndexOf('=');
+                    if (eq <= 0)
+                        continue;
+                    if (!section.Equals("HUD", StringComparison.OrdinalIgnoreCase))
+                        continue;
+                    if (line.Substring(0, eq).Trim().Equals("CompactMode", StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+
+            return false;
+        }
+
         public static float GetConfigWindowScale() => Instance?.GetValidatedWindowScale() ?? 1f;
         public static float GetConfigWindowScaleRaw() => Instance?._windowScale != null
             ? Instance.ClampWindowScaleValue(Instance._windowScale.Value)
@@ -833,7 +894,6 @@ namespace TheVault
         /// <summary>
         /// Register mappings between Sun Haven item IDs and vault currency IDs.
         /// Auto-deposit is enabled so items are automatically converted to vault currency when picked up.
-        /// Item IDs are defined in ItemIds.cs for maintainability.
         /// </summary>
         private void RegisterItemMappings()
         {
@@ -1191,7 +1251,6 @@ namespace TheVault
         private void OnApplicationQuit()
         {
             _applicationQuitting = true;
-            // Save vault data on quit
             Log.LogInfo("Application quitting - saving vault data");
             _saveSystem?.ForceSave();
         }

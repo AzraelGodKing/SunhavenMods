@@ -23,7 +23,7 @@
 - **HUD position:** drag the **top accent strip** to move the bar; **`[HUD] PositionX`** / **`PositionY`** in `TheVault.cfg` persist placement. **`[HUD] Position`** is the anchor when those are `-1`; changing **Position** clears a custom drag placement.
 - Select a row, set quantity (TextField or **1 / 5 / 10 / Max** chips), then **Withdraw** (vault → bag) or **Deposit** (bag → vault). Status text under the buttons reports success or errors (not only the BepInEx log).
 - **Steam Deck:** Open with **F8** or **LB+Y**; close with **B**/cancel. Touch-sized row controls; optional **`[Display] AutoDeckLayout`** (default on) once raises WindowScale / HUD Scale on Deck-like resolutions. Not full D-pad navigation.
-- **`[HUD] Density`:** **Normal**, **Compact**, or **Minimal**. **`[HUD] CompactMode`** still narrows the bar when Density is **Normal**. The in-game **Settings** tab shows HUD density and the compact toggle.
+- **`[HUD] Density`:** **Normal**, **Compact**, or **Minimal**. The in-game **Settings** tab shows this control. Existing **`[HUD] CompactMode = true`** with Density **Normal** is migrated once to **Compact**.
 
 ## Full vault inspector
 
@@ -68,6 +68,9 @@ The vault UI includes a **Custom** tab for currencies registered at runtime. Fro
 **Maintainer note:** Same as the [repo root README](../../README.md): do not bump **any** mod’s published version unless the owner explicitly asks for a release.
 
 ## Changelog
+
+### 2026-12-17 (cleanup)
+- **HUD:** `[HUD] CompactMode` is folded into `[HUD] Density`. Existing `CompactMode = true` with Density Normal migrates once to Compact. The Settings tab keeps the Normal / Compact / Minimal grid only.
 
 ### 2026-05-02 (maintainer notes)
 - **Changed:** Removed dead uGUI panel source (`UI/VaultUguiPanel.cs`) and unused legacy-IMGUI toggle plumbing in `VaultUI`; the active IMGUI path remains unchanged.
