@@ -180,7 +180,7 @@ namespace FasterRaces
             string sceneLower = sceneName.ToLowerInvariant();
             bool expectedTeardown = _applicationQuitting || !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
             if (expectedTeardown)
-                Log?.LogInfo($"[Lifecycle] Plugin OnDestroy during expected teardown (scene: {sceneName})");
+                Log?.LogDebug($"[Lifecycle] Plugin OnDestroy during expected teardown (scene: {sceneName})");
             else
                 Log?.LogWarning($"[Lifecycle] Plugin OnDestroy outside expected teardown (scene: {sceneName})");
 

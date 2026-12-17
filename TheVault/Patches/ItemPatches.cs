@@ -1105,7 +1105,7 @@ namespace TheVault.Patches
                 }
 
                 if (__state >= 0)
-                    Plugin.Log?.LogInfo($"RemoveItem prefix: item {id}, rawInventory={__state}, requestedAmount={amount}");
+                    Plugin.Log?.LogDebug($"RemoveItem prefix: item {id}, rawInventory={__state}, requestedAmount={amount}");
             }
             catch (Exception ex)
             {
@@ -1133,7 +1133,7 @@ namespace TheVault.Patches
                 // If inventory had enough, nothing to do with vault
                 if (inventoryHadBefore >= amount)
                 {
-                    Plugin.Log?.LogInfo($"RemoveItem postfix: item {id}, inventory had enough ({inventoryHadBefore} >= {amount})");
+                    Plugin.Log?.LogDebug($"RemoveItem postfix: item {id}, inventory had enough ({inventoryHadBefore} >= {amount})");
                     return;
                 }
 
@@ -1151,7 +1151,7 @@ namespace TheVault.Patches
                 {
                     // Deduct from vault
                     bool removed = RemoveCurrencyFromVault(vaultManager, currencyId, fromVault);
-                    Plugin.Log?.LogInfo($"RemoveItem postfix: deducted {fromVault} of item {id} from vault (success={removed})");
+                    Plugin.Log?.LogDebug($"RemoveItem postfix: deducted {fromVault} of item {id} from vault (success={removed})");
                 }
                 else if (fromVault > 0)
                 {
