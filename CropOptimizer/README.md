@@ -7,7 +7,7 @@ Crop Optimizer adds field-level harvest forecasting, a lightweight crop HUD, and
 
 ## Version
 
-**2.3.0** — published in [`docs/versions.json`](../docs/versions.json). Player-facing store text: [`thunderstore/README.md`](thunderstore/README.md).
+Published in [`docs/versions.json`](../docs/versions.json). Player-facing store text: [`thunderstore/README.md`](thunderstore/README.md).
 
 ## Features
 
