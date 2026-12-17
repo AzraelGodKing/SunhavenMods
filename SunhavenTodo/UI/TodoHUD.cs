@@ -190,7 +190,6 @@ namespace SunhavenTodo.UI
             // Don't show if disabled or no manager
             if (!_isEnabled || _manager == null) return;
 
-            // Don't show if main TodoUI is open
             var todoUI = Plugin.GetTodoUI();
             if (todoUI != null && todoUI.IsVisible) return;
 
