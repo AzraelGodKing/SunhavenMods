@@ -21,15 +21,12 @@ namespace CropOptimizer.UI
         public static readonly Color32 WoodBorderLit = new Color32(0xB0, 0x7A, 0x3E, 0xFF);
         public static readonly Color32 PanelFill = new Color32(0x24, 0x1A, 0x12, 0xF2);
         public static readonly Color32 HeaderFill = new Color32(0x3A, 0x28, 0x1A, 0xFF);
-        public static readonly Color32 Divider = new Color32(0x6B, 0x42, 0x22, 0x80);
         public static readonly Color32 HeaderGold = new Color32(0xF7, 0xD9, 0x82, 0xFF);
         public static readonly Color32 TextDark = new Color32(0xF0, 0xE6, 0xCC, 0xFF);   // cream text for body rows (repurposed name)
         public static readonly Color32 TextSub = new Color32(0xB8, 0xA0, 0x78, 0xFF);
-        public static readonly Color32 Shadow = new Color32(0x00, 0x00, 0x00, 0xB0);
 
         // Light accent colors kept for subtitles / muted labels (separate from panel/fill colors).
         public static readonly Color32 ParchmentLight = new Color32(0xEA, 0xD5, 0x9A, 0xFF);
-        public static readonly Color32 ParchmentDeep = new Color32(0xC9, 0xAE, 0x75, 0xFF);
 
         // Quality stripe tints
         public static readonly Color32 QualityNormal = new Color32(0xCF, 0xBE, 0x8E, 0xFF);
@@ -45,17 +42,9 @@ namespace CropOptimizer.UI
         public static readonly Color32 Tile = new Color32(0x8B, 0x6A, 0x3E, 0xFF);
         public static readonly Color32 Sprout = new Color32(0x6E, 0xB8, 0x4A, 0xFF);
 
-        private static Sprite _panelSprite;
-        private static Sprite _headerSprite;
         private static Sprite _stripeSprite;
         private static readonly Dictionary<string, Sprite> IconCache = new Dictionary<string, Sprite>();
         private static TMP_FontAsset _font;
-
-        /// <summary>9-slice wood-frame sprite with parchment fill. Use with <see cref="UnityEngine.UI.Image.Type.Sliced"/>.</summary>
-        public static Sprite PanelSprite => _panelSprite ??= BuildPanelSprite();
-
-        /// <summary>9-slice header strip (darker wood for the title bar). Draws against the panel top.</summary>
-        public static Sprite HeaderSprite => _headerSprite ??= BuildHeaderSprite();
 
         /// <summary>Solid colored pixel for thin accent strips.</summary>
         public static Sprite SolidSprite => _stripeSprite ??= BuildSolidSprite();
@@ -83,20 +72,7 @@ namespace CropOptimizer.UI
 
         // -------- Sprite builders --------
 
-        // Panel + header are now plain 4x4 solid sprites. The "wood frame" look is built by
-        // nesting a smaller inner Image inside a slightly larger outer Image at the view level.
-        // This avoids any 9-slice scaling artifacts (the stretched-center rectangles that were
-        // showing up over body rows in the previous iteration).
-        private static Sprite BuildPanelSprite()
-        {
-            return BuildSolidColoredSprite(Color.white);
-        }
-
-        private static Sprite BuildHeaderSprite()
-        {
-            return BuildSolidColoredSprite(Color.white);
-        }
-
+        // Panels use a nested outer/inner Image (border + fill) rather than a 9-slice sprite.
         private static Sprite BuildSolidColoredSprite(Color c)
         {
             Texture2D tex = NewTexture(4, 4);

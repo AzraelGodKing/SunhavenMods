@@ -75,7 +75,7 @@ namespace CropOptimizer.Integration
                    ready;
         }
 
-        public static bool TryRegisterCustomCurrency(object bridgeInstance, string id, string displayName, int gameItemId, bool enableAutoDeposit)
+        private static bool TryRegisterCustomCurrency(object bridgeInstance, string id, string displayName, int gameItemId, bool enableAutoDeposit)
         {
             if (bridgeInstance == null)
                 return false;
@@ -91,6 +91,24 @@ namespace CropOptimizer.Integration
                 return false;
 
             return method.Invoke(bridgeInstance, new object[] { id, displayName, gameItemId, enableAutoDeposit }) is bool ok && ok;
+        }
+
+        public static bool TryRegisterProjectedValueCurrency()
+        {
+            if (!IsVaultPluginPresent)
+                return false;
+
+            var bridgeType = GetBridgeType();
+            var instance = GetBridgeInstance(bridgeType);
+            if (!IsVaultReady(instance))
+                return false;
+
+            return TryRegisterCustomCurrency(
+                instance,
+                id: "crop_projected_value",
+                displayName: "Projected Crop Value",
+                gameItemId: -1,
+                enableAutoDeposit: false);
         }
     }
 }

@@ -4,6 +4,10 @@ Internal engineering log: **CI**, **release automation**, **scripts**, **docs in
 
 ---
 
+## 2026-12-17
+
+- **Crop Optimizer leftover 9-slice / vault wrapper (no version bump):** Repo-wide grep of C#, tests, strings, Harmony, XML, and reflection before each delete. `UiStyle`: deleted `PanelSprite` / `HeaderSprite` (aliases of `SolidSprite` after the nested-Image rewrite), `_panelSprite` / `_headerSprite`, `BuildPanelSprite` / `BuildHeaderSprite`, and unused colors `Divider` / `Shadow` / `ParchmentDeep` (HUD divider uses `WoodBorderLit` + `SolidSprite`). Dropped "Experimental:" from the default-on `HUD.HoverTooltip` config description and the `CropHoverQuery` class summary; left `CropOptimizer/README.md` **Experimental:** feature bullets (owned by #210's leftover-docs pass for that file). Folded one-method `VaultIntegration` into `VaultReflection.TryRegisterProjectedValueCurrency`; `Plugin` now uses `VaultReflection.IsVaultPluginPresent`. Did not touch The Vault's public `TheVault.Api.VaultIntegration`. No version bump.
+
 ## 2026-11-12
 
 - **Haven's Mirror 1.0.3 leftovers (AZR-740):** Deleted unused `GalleryPaths.FolderHasPortraitFiles` (zero callers after repo-wide grep of C#, XML, translations, Harmony strings, and reflection). Synced player-facing docs (`docs/HavensMirror/HavensMirror.html`, Nexus BBCode, Mod Hub chip) to shipped 1.0.3 behavior already in `HavensMirror/README.md` / `docs/versions.json`. Dropped stale "site mirror" wording from root README (`sync-cloudflare-site-mirror.yml` was removed). No version bump.
