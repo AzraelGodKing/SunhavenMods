@@ -27,7 +27,6 @@ namespace CropOptimizer
         private CropOptimizerConfig _config;
         internal CropForecast _forecast;
         private CropHUD _hud;
-        private VaultIntegration _vaultIntegration;
         private bool _applicationQuitting;
         private bool _isVaultLoadedEventSubscribed;
         private EventInfo _vaultLoadedEventInfo;
@@ -52,7 +51,6 @@ namespace CropOptimizer
             }
 
             _forecast = new CropForecast();
-            _vaultIntegration = new VaultIntegration();
 
             LocalizationBootstrap.BindForceEnglish(namedConfig);
             _harmony = new Harmony(PluginInfo.PLUGIN_GUID);
@@ -150,7 +148,7 @@ namespace CropOptimizer
 
         private void TrySubscribeVaultLoaded()
         {
-            if (_vaultIntegration == null || !_vaultIntegration.IsAvailable)
+            if (!VaultReflection.IsVaultPluginPresent)
                 return;
 
             try
@@ -187,7 +185,7 @@ namespace CropOptimizer
 
                 var instance = VaultReflection.GetBridgeInstance(bridgeType);
                 if (VaultReflection.IsVaultReady(instance))
-                    _vaultIntegration.TryRegisterProjectedValueCurrency();
+                    VaultReflection.TryRegisterProjectedValueCurrency();
             }
             catch (Exception ex)
             {
@@ -199,7 +197,7 @@ namespace CropOptimizer
         {
             try
             {
-                _vaultIntegration?.TryRegisterProjectedValueCurrency();
+                VaultReflection.TryRegisterProjectedValueCurrency();
             }
             catch (Exception ex)
             {
