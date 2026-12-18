@@ -488,7 +488,7 @@ namespace TheVault.Vault
                     if (name.Contains("rlabrecque") || name == "Steamworks.NET")
                     {
                         steamAssembly = assembly;
-                        Plugin.Log?.LogInfo($"[VaultSave] Found Steamworks assembly: {name}");
+                        Plugin.Log?.LogDebug($"[VaultSave] Found Steamworks assembly: {name}");
                         break;
                     }
                 }
@@ -504,7 +504,7 @@ namespace TheVault.Vault
                             if (steamUserType != null)
                             {
                                 steamAssembly = assembly;
-                                Plugin.Log?.LogInfo($"[VaultSave] Found SteamUser in assembly: {assembly.GetName().Name}");
+                                Plugin.Log?.LogDebug($"[VaultSave] Found SteamUser in assembly: {assembly.GetName().Name}");
                                 break;
                             }
                         }
@@ -517,7 +517,7 @@ namespace TheVault.Vault
 
                 if (steamAssembly == null)
                 {
-                    Plugin.Log?.LogInfo("[VaultSave] Steam assembly not found - using player name for encryption");
+                    Plugin.Log?.LogDebug("[VaultSave] Steam assembly not found - using player name for save filename");
                     return null;
                 }
 
@@ -525,14 +525,14 @@ namespace TheVault.Vault
                 var steamUserType2 = steamAssembly.GetType("Steamworks.SteamUser");
                 if (steamUserType2 == null)
                 {
-                    Plugin.Log?.LogInfo("[VaultSave] SteamUser type not found in assembly");
+                    Plugin.Log?.LogDebug("[VaultSave] SteamUser type not found in assembly");
                     return null;
                 }
 
                 var getSteamIdMethod = steamUserType2.GetMethod("GetSteamID", BindingFlags.Public | BindingFlags.Static);
                 if (getSteamIdMethod == null)
                 {
-                    Plugin.Log?.LogInfo("[VaultSave] GetSteamID method not found");
+                    Plugin.Log?.LogDebug("[VaultSave] GetSteamID method not found");
                     return null;
                 }
 
@@ -540,7 +540,7 @@ namespace TheVault.Vault
                 var steamId = getSteamIdMethod.Invoke(null, null);
                 if (steamId == null)
                 {
-                    Plugin.Log?.LogInfo("[VaultSave] GetSteamID returned null");
+                    Plugin.Log?.LogDebug("[VaultSave] GetSteamID returned null");
                     return null;
                 }
 
@@ -550,12 +550,12 @@ namespace TheVault.Vault
                 // Validate it's a real Steam ID (should be a large number)
                 if (string.IsNullOrEmpty(steamIdStr) || steamIdStr == "0" || steamIdStr.Length < 10)
                 {
-                    Plugin.Log?.LogInfo($"[VaultSave] Invalid Steam ID: {steamIdStr}");
+                    Plugin.Log?.LogDebug($"[VaultSave] Invalid Steam ID: {steamIdStr}");
                     return null;
                 }
 
                 _cachedSteamId = steamIdStr;
-                Plugin.Log?.LogInfo($"[VaultSave] Successfully retrieved Steam ID for encryption (length: {steamIdStr.Length})");
+                Plugin.Log?.LogDebug($"[VaultSave] Successfully retrieved Steam ID for save filename (length: {steamIdStr.Length})");
                 return _cachedSteamId;
             }
             catch (Exception ex)

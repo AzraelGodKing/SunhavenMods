@@ -16,6 +16,11 @@ namespace HavensMirror.Config
         public static ConfigEntry<KeyCode> ReloadKey { get; private set; }
         public static ConfigEntry<bool> NotifyOnReload { get; private set; }
         public static ConfigEntry<bool> CreateStarterFolders { get; private set; }
+        public static ConfigEntry<bool> ReplaceNpcPortraits { get; private set; }
+        public static ConfigEntry<string> NpcFolderName { get; private set; }
+        public static ConfigEntry<KeyCode> SwitchNpcPortraitModifier { get; private set; }
+        public static ConfigEntry<KeyCode> SwitchNpcPortraitKey { get; private set; }
+        public static ConfigEntry<bool> NotifyOnNpcPortraitSwitch { get; private set; }
 
         public static void Bind(ConfigFile config)
         {
@@ -67,6 +72,39 @@ namespace HavensMirror.Config
                 "CreateStarterFolders",
                 true,
                 "When true: create gallery/_shared (with HOWTO.txt) and auto-create empty gallery/<CharacterName>/ folders from your game saves.");
+
+            ReplaceNpcPortraits = config.Bind(
+                "NPCs",
+                "ReplaceNpcPortraits",
+                true,
+                "When true: an NPC's dialogue portrait is replaced by images in gallery/<NpcFolderName>/<NpcName>/. " +
+                "NPCs with no images there keep their original portrait.");
+
+            NpcFolderName = config.Bind(
+                "NPCs",
+                "NpcFolderName",
+                "_npcs",
+                "Subfolder of the gallery folder that holds one folder per NPC (e.g. gallery/_npcs/Lynn/spring.png). " +
+                "Each subfolder of an NPC's folder (e.g. gallery/_npcs/Lynn/Witch/) is another portrait you can switch to.");
+
+            SwitchNpcPortraitModifier = config.Bind(
+                "NPCs",
+                "SwitchNpcPortraitModifier",
+                KeyCode.LeftControl,
+                "Modifier held with SwitchNpcPortraitKey. Set to None to require only SwitchNpcPortraitKey.");
+
+            SwitchNpcPortraitKey = config.Bind(
+                "NPCs",
+                "SwitchNpcPortraitKey",
+                KeyCode.F7,
+                "While talking to an NPC, switch to their next custom portrait (then the original, then around again). " +
+                "Also hold Shift to go back. The choice is remembered per NPC. Set to None to turn the hotkey off.");
+
+            NotifyOnNpcPortraitSwitch = config.Bind(
+                "NPCs",
+                "NotifyOnNpcPortraitSwitch",
+                true,
+                "Show an in-game notification naming the portrait you switched to.");
         }
     }
 }

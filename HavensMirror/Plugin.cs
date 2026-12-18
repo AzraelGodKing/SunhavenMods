@@ -20,6 +20,7 @@ namespace HavensMirror
     {
         public static ManualLogSource Log { get; private set; }
         public static SpriteShelf Shelf { get; private set; }
+        public static NpcPortraitShelf NpcShelf { get; private set; }
 
         private static Harmony _harmony;
         private static MirrorPersistentRunner _runner;
@@ -33,6 +34,7 @@ namespace HavensMirror
             MirrorOptions.Bind(configFile);
 
             Shelf = new SpriteShelf();
+            NpcShelf = new NpcPortraitShelf();
 
             if (MirrorOptions.Enabled == null || !MirrorOptions.Enabled.Value)
             {
@@ -81,6 +83,14 @@ namespace HavensMirror
             if (Shelf == null)
                 Shelf = new SpriteShelf();
 
+            // NPC portraits load lazily per NPC on the next conversation.
+            if (NpcShelf == null)
+                NpcShelf = new NpcPortraitShelf();
+            else
+                NpcShelf.Clear();
+            // Re-read portrait-choices.txt in case it was edited by hand.
+            NpcPortraitChoices.Invalidate();
+
             // Re-scan saves on reload so newly created characters get folders without restart.
             SaveSlotFolderSync.EnsureCharacterFolders();
 
@@ -123,6 +133,8 @@ namespace HavensMirror
                 fallback: null,
                 logWarning: msg => Log?.LogDebug($"[Gallery] Character name resolve failed: {msg}"));
         }
+
+        internal static void Notify(string message) => TryNotify(message);
 
         private static void TryNotify(string message)
         {
@@ -202,6 +214,8 @@ namespace HavensMirror
                 Log?.LogInfo($"[Lifecycle] Plugin OnDestroy during expected teardown (scene: {sceneName})");
                 Shelf?.Dispose();
                 Shelf = null;
+                NpcShelf?.Dispose();
+                NpcShelf = null;
                 _harmony?.UnpatchSelf();
                 _harmony = null;
             }

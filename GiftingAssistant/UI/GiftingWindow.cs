@@ -64,6 +64,19 @@ namespace GiftingAssistant.UI
         private Dictionary<string, GiftNpcInfo> _npcIndex;
         private bool _npcIndexDirty = true;
 
+        // Fog of war: per-NPC loved/liked lists after hiding undiscovered gifts. Cleared whenever the
+        // roster changes (a new discovery goes through the manager) or the FogOfWar setting flips.
+        private sealed class VisibleGifts
+        {
+            public List<int> Loved;
+            public List<int> Liked;
+            public int HiddenLoved;
+            public int HiddenLiked;
+            public int HiddenTotal => HiddenLoved + HiddenLiked;
+        }
+        private readonly Dictionary<string, VisibleGifts> _visibleGiftCache =
+            new Dictionary<string, VisibleGifts>(StringComparer.OrdinalIgnoreCase);
+
         // Cached sorted roster view.
         private readonly List<GiftRosterEntry> _sortedRoster = new List<GiftRosterEntry>();
         private bool _sortDirty = true;
@@ -103,6 +116,14 @@ namespace GiftingAssistant.UI
         {
             _sortDirty = true;
             _pickerListDirty = true;
+            _visibleGiftCache.Clear();
+        }
+
+        /// <summary>Display > FogOfWar was toggled: re-filter every NPC's gift lists.</summary>
+        public void OnFogOfWarChanged()
+        {
+            _sortDirty = true;
+            _visibleGiftCache.Clear();
         }
 
         public void SetScale(float scale)
@@ -122,6 +143,7 @@ namespace GiftingAssistant.UI
         public void InvalidateNpcIndex()
         {
             _npcIndexDirty = true;
+            _visibleGiftCache.Clear();
             GiftGameData.ScheduleNpcCacheWarm();
         }
 
@@ -283,10 +305,10 @@ namespace GiftingAssistant.UI
 
         private int GetGiftSelectorRowCount(string npcName)
         {
-            var info = ResolveNpc(npcName);
-            if (info == null)
+            var visible = GetVisibleGifts(npcName);
+            if (visible == null)
                 return 0;
-            return info.LovedItemIds.Count + info.LikedItemIds.Count;
+            return visible.Loved.Count + visible.Liked.Count;
         }
 
         private void RebuildPickerCandidates()
@@ -587,28 +609,88 @@ namespace GiftingAssistant.UI
                 return;
             }
 
-            var info = ResolveNpc(entry.NpcName);
-            if (info == null)
+            var visible = GetVisibleGifts(entry.NpcName);
+            if (visible == null)
                 return;
 
             GUILayout.BeginHorizontal();
             GUILayout.Space(_style.S(6));
 
-            if (info.LovedItemIds.Count > 0)
+            if (visible.Loved.Count == 0 && visible.Liked.Count == 0 && visible.HiddenTotal > 0)
             {
-                GUILayout.Label(ModLocalization.T("gift.label.loves"), _style.Label, GUILayout.Width(_style.S(48)));
-                DrawIconRow(info.LovedItemIds, MAX_LOVED_ICONS);
+                // Fog of war with nothing discovered yet for this NPC.
+                GUILayout.Label(ModLocalization.T("gift.label.undiscovered", visible.HiddenTotal), _style.Label,
+                    GUILayout.Height(IconSize));
+                GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
+                return;
             }
 
-            if (info.LikedItemIds.Count > 0)
+            if (visible.Loved.Count > 0 || visible.HiddenLoved > 0)
+            {
+                GUILayout.Label(ModLocalization.T("gift.label.loves"), _style.Label, GUILayout.Width(_style.S(48)));
+                DrawIconRow(visible.Loved, MAX_LOVED_ICONS);
+                DrawHiddenCount(visible.HiddenLoved);
+            }
+
+            if (visible.Liked.Count > 0 || visible.HiddenLiked > 0)
             {
                 GUILayout.Space(_style.S(8));
                 GUILayout.Label(ModLocalization.T("gift.label.likes"), _style.Label, GUILayout.Width(_style.S(48)));
-                DrawIconRow(info.LikedItemIds, MAX_LIKED_ICONS);
+                DrawIconRow(visible.Liked, MAX_LIKED_ICONS);
+                DrawHiddenCount(visible.HiddenLiked);
             }
 
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
+        }
+
+        /// <summary>Fog of war: "+N ?" after a loves/likes row for gifts not discovered yet.</summary>
+        private void DrawHiddenCount(int hidden)
+        {
+            if (hidden <= 0)
+                return;
+            GUILayout.Label(new GUIContent(ModLocalization.T("gift.label.hiddenCount", hidden),
+                    ModLocalization.T("gift.tooltip.hidden")),
+                _style.Label, GUILayout.Height(IconSize));
+        }
+
+        /// <summary>
+        /// Loved/liked IDs for an NPC with fog of war applied (everything when it is off). Cached per NPC.
+        /// </summary>
+        private VisibleGifts GetVisibleGifts(string npcName)
+        {
+            if (string.IsNullOrEmpty(npcName))
+                return null;
+            if (_visibleGiftCache.TryGetValue(npcName, out var cached))
+                return cached;
+
+            var info = ResolveNpc(npcName);
+            if (info == null)
+                return null; // not cached: the NPC index may still be warming up
+
+            var visible = new VisibleGifts
+            {
+                Loved = GiftSuggestionResolver.VisibleLoved(npcName, info),
+                Liked = GiftSuggestionResolver.VisibleLiked(npcName, info)
+            };
+            visible.HiddenLoved = Mathf.Max(0, CountValid(info.LovedItemIds) - visible.Loved.Count);
+            visible.HiddenLiked = Mathf.Max(0, CountValid(info.LikedItemIds) - visible.Liked.Count);
+            _visibleGiftCache[npcName] = visible;
+            return visible;
+        }
+
+        private static int CountValid(List<int> ids)
+        {
+            if (ids == null)
+                return 0;
+            int count = 0;
+            for (int i = 0; i < ids.Count; i++)
+            {
+                if (ids[i] > 0 && ids.IndexOf(ids[i]) == i)
+                    count++;
+            }
+            return count;
         }
 
         private void DrawIconRow(List<int> itemIds, int max)
@@ -718,31 +800,37 @@ namespace GiftingAssistant.UI
             GUILayout.Label(ModLocalization.T("gift.gifts.hint"), _style.Label);
             GUILayout.Space(_style.S(6));
 
-            var info = ResolveNpc(npcName);
+            var visible = GetVisibleGifts(npcName);
+            int hiddenTotal = visible?.HiddenTotal ?? 0;
+            if (hiddenTotal > 0)
+            {
+                GUILayout.Label(ModLocalization.T("gift.gifts.fogHint", hiddenTotal), _style.Label);
+                GUILayout.Space(_style.S(4));
+            }
 
             _scrollGiftEdit = GUILayout.BeginScrollView(_scrollGiftEdit, GUILayout.ExpandHeight(true));
 
-            if (info == null || (info.LovedItemIds.Count == 0 && info.LikedItemIds.Count == 0))
+            if (visible == null || (visible.Loved.Count == 0 && visible.Liked.Count == 0))
             {
                 GUILayout.Space(_style.S(12));
-                GUILayout.Label(ModLocalization.T("gift.gifts.none"), _style.Label);
+                GUILayout.Label(ModLocalization.T(hiddenTotal > 0 ? "gift.gifts.fogNone" : "gift.gifts.none"), _style.Label);
             }
             else
             {
                 int rowsDrawn = 0;
                 int rowBudget = _giftSelectorVisibleRows;
 
-                if (info.LovedItemIds.Count > 0)
+                if (visible.Loved.Count > 0)
                 {
                     GUILayout.Label(ModLocalization.T("gift.label.loves"), _style.LabelBold);
-                    foreach (int itemId in info.LovedItemIds)
+                    foreach (int itemId in visible.Loved)
                     {
                         if (rowsDrawn >= rowBudget)
                             break;
                         DrawGiftSelectorRow(npcName, itemId);
                         rowsDrawn++;
                     }
-                    if (rowsDrawn < info.LovedItemIds.Count)
+                    if (rowsDrawn < visible.Loved.Count)
                     {
                         GUILayout.Label(ModLocalization.T("gift.gifts.loadingMore"), _style.Label);
                     }
@@ -752,17 +840,17 @@ namespace GiftingAssistant.UI
                     }
                 }
 
-                if (rowsDrawn < rowBudget && info.LikedItemIds.Count > 0)
+                if (rowsDrawn < rowBudget && visible.Liked.Count > 0)
                 {
                     GUILayout.Label(ModLocalization.T("gift.label.likes"), _style.LabelBold);
-                    foreach (int itemId in info.LikedItemIds)
+                    foreach (int itemId in visible.Liked)
                     {
                         if (rowsDrawn >= rowBudget)
                             break;
                         DrawGiftSelectorRow(npcName, itemId);
                         rowsDrawn++;
                     }
-                    if (rowsDrawn < info.LovedItemIds.Count + info.LikedItemIds.Count)
+                    if (rowsDrawn < visible.Loved.Count + visible.Liked.Count)
                         GUILayout.Label(ModLocalization.T("gift.gifts.loadingMore"), _style.Label);
                 }
             }

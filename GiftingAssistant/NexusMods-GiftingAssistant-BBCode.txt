@@ -49,10 +49,13 @@ Daily gift routine planner for Sun Haven. Build a per-character NPC roster, see 
 [*][b]General.Enabled[/b] — Master toggle
 [*][b]Hotkeys[/b] — Toggle key and whether Ctrl is required
 [*][b]Display[/b] — Bag counts and window scale
+[*][b]Display.FogOfWar[/b] — On by default: loved/liked gifts stay hidden until you give that item to the NPC. Set to [b]false[/b] to see every gift right away
 [*][b]Saving[/b] — Autosave and interval
 [*][b]Integrations.ReminderMode[/b] — Roster Only, or Push to Todo when Sun Haven Todo is installed
 [*][b]Integrations.UseAlmanacIntegration[/b] — Share roster progress with Haven's Almanac
 [/list]
+
+[b]Turning off fog of war:[/b] open [b]BepInEx/config/GiftingAssistant.cfg[/b], find the [b][Display][/b] section, and change [b]FogOfWar = true[/b] to [b]FogOfWar = false[/b].
 
 Per-character roster saves to [b]BepInEx/config/com.azraelgodking.giftingassistant/[/b] as [b]CharacterName_giftroster.json[/b].
 

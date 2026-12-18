@@ -38,6 +38,7 @@ namespace GiftingAssistant
         private static KeyCode _staticToggleKey = KeyCode.G;
         private static bool _staticRequireCtrl = true;
         private static bool _staticShowPossession = true;
+        private static bool _staticFogOfWar = true;
         private static float _staticUIScale = 1f;
         private static bool _staticEnabled = true;
         private static bool _staticAlmanacIntegrationEnabled;
@@ -56,6 +57,7 @@ namespace GiftingAssistant
         private EventHandler _toggleKeyChanged;
         private EventHandler _requireCtrlChanged;
         private EventHandler _showPossessionChanged;
+        private EventHandler _fogOfWarChanged;
         private EventHandler _uiScaleChanged;
         private EventHandler _reminderModeChanged;
         private EventHandler _almanacIntegrationChanged;
@@ -66,6 +68,9 @@ namespace GiftingAssistant
         public static bool StaticRequireCtrl => _staticRequireCtrl;
         public static bool StaticEnabled => _staticEnabled;
         public static bool StaticAlmanacIntegrationEnabled => _staticAlmanacIntegrationEnabled;
+
+        /// <summary>Fog of war: hide loved/liked gifts until they have been given to the NPC (Display > FogOfWar).</summary>
+        public static bool StaticFogOfWar => _staticFogOfWar;
 
         public static string GetOpenShortcutDisplay()
         {
@@ -151,6 +156,15 @@ namespace GiftingAssistant
             };
             _config.ShowInventoryPossession.SettingChanged += _showPossessionChanged;
 
+            _staticFogOfWar = _config.FogOfWar.Value;
+            _fogOfWarChanged = (_, _) =>
+            {
+                _staticFogOfWar = _config.FogOfWar.Value;
+                GiftSuggestionResolver.ClearPrimaryIconCache();
+                _staticWindow?.OnFogOfWarChanged();
+            };
+            _config.FogOfWar.SettingChanged += _fogOfWarChanged;
+
             _staticUIScale = Mathf.Clamp(_config.UIScale.Value, 0.5f, 2.5f);
             _uiScaleChanged = (_, _) =>
             {
@@ -191,6 +205,8 @@ namespace GiftingAssistant
                 _config.RequireCtrl.SettingChanged -= _requireCtrlChanged;
             if (_showPossessionChanged != null)
                 _config.ShowInventoryPossession.SettingChanged -= _showPossessionChanged;
+            if (_fogOfWarChanged != null)
+                _config.FogOfWar.SettingChanged -= _fogOfWarChanged;
             if (_uiScaleChanged != null)
                 _config.UIScale.SettingChanged -= _uiScaleChanged;
             if (_reminderModeChanged != null)
@@ -205,6 +221,7 @@ namespace GiftingAssistant
             _toggleKeyChanged = null;
             _requireCtrlChanged = null;
             _showPossessionChanged = null;
+            _fogOfWarChanged = null;
             _uiScaleChanged = null;
             _reminderModeChanged = null;
             _almanacIntegrationChanged = null;
@@ -270,8 +287,9 @@ namespace GiftingAssistant
                     : null;
                 if (giftMethod != null)
                 {
+                    var prefix = AccessTools.Method(typeof(GiftPatch), nameof(GiftPatch.BeforeGift));
                     var patch = AccessTools.Method(typeof(GiftPatch), nameof(GiftPatch.OnGiftGiven));
-                    _harmony.Patch(giftMethod, postfix: new HarmonyMethod(patch));
+                    _harmony.Patch(giftMethod, prefix: new HarmonyMethod(prefix), postfix: new HarmonyMethod(patch));
                     Log.LogInfo("Applied gift tracking patch (NPCAI.Gift)");
                 }
                 else
@@ -385,6 +403,23 @@ namespace GiftingAssistant
             if (_staticManager == null || !_staticManager.IsDirty)
                 return;
             _staticSaveSystem?.Save();
+        }
+
+        /// <summary>
+        /// Fog of war: remember that <paramref name="itemId"/> was given to this NPC, so its loved/liked
+        /// entry is revealed. Recorded for every NPC, roster or not, and even while fog of war is off.
+        /// </summary>
+        public static void RecordGiftDiscovered(string npcName, int itemId)
+        {
+            if (_staticManager == null || itemId <= 0)
+                return;
+
+            npcName = GiftGameData.NormalizeNpcName(npcName);
+            if (string.IsNullOrEmpty(npcName))
+                return;
+
+            if (_staticManager.RecordGiftGiven(npcName, itemId))
+                GiftSuggestionResolver.RefreshPrimaryIconForNpc(npcName);
         }
 
         public static void MarkNpcGifted(string npcName)

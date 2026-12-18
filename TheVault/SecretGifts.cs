@@ -53,7 +53,7 @@ namespace TheVault
                 _currentSteamId = TryGetSteamId();
                 if (string.IsNullOrEmpty(_currentSteamId))
                 {
-                    Plugin.Log?.LogInfo("[SecretGifts] Could not retrieve Steam ID");
+                    Plugin.Log?.LogDebug("[SecretGifts] Could not retrieve Steam ID");
                     return;
                 }
 
@@ -70,7 +70,7 @@ namespace TheVault
 
                 if (!_eligibleSteamIdHashes.Contains(steamHash))
                 {
-                    Plugin.Log?.LogInfo("[SecretGifts] User not eligible for secret gift");
+                    Plugin.Log?.LogDebug("[SecretGifts] User not eligible for secret gift");
                     return;
                 }
 
@@ -105,7 +105,7 @@ namespace TheVault
         {
             _giftCheckPerformed = false;
             // Note: _dataLoaded and _giftRecipients stay intact so data persists across character switches
-            Plugin.Log?.LogInfo($"[SecretGifts] Reset for character switch. {_giftRecipients.Count} gift records in memory.");
+            Plugin.Log?.LogDebug($"[SecretGifts] Reset for character switch. {_giftRecipients.Count} gift records in memory.");
         }
 
         private static bool SpawnItems(int itemId, int amount)

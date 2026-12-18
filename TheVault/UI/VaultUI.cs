@@ -1146,10 +1146,6 @@ namespace TheVault.UI
             int newDIdx = GUILayout.SelectionGrid(dIdx, densityOpts, 3, _buttonStyle);
             if (newDIdx != dIdx) Plugin.SetConfigHudDensity(densityOpts[newDIdx]);
 
-            bool hudCompactLegacy = Plugin.GetConfigHUDCompactMode();
-            bool newHudCompactLegacy = GUILayout.Toggle(hudCompactLegacy, " Legacy: Compact when density is Normal ([HUD] CompactMode)", _labelStyle);
-            if (newHudCompactLegacy != hudCompactLegacy) Plugin.SetConfigHUDCompactMode(newHudCompactLegacy);
-
             GUILayout.Space(Scaled(6));
 
             GUILayout.Label(ModLocalization.T("vault.settings.debug"), _labelStyle);

@@ -76,7 +76,6 @@ jobs:
             echo "display_name=Test Discord Notification" >> "$GITHUB_OUTPUT"
             echo "description=Test run" >> "$GITHUB_OUTPUT"
             echo "changelog=Workflow test." >> "$GITHUB_OUTPUT"
-            echo "skip_discord_for_almanac=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           MOD_JSON="$(jq -c --arg key "$MOD_KEY" '.[] | select(.modKey == $key)' scripts/matrix/mod-matrix.json)"
@@ -104,7 +103,6 @@ jobs:
           fi
           echo "nexus_file_group_id=$NEXUS_FILE_GROUP_ID" >> "$GITHUB_OUTPUT"
           echo "thunderstore_url=$(jq -r ".[\"$JSON_KEY\"].thunderstore // \"\"" docs/versions.json)" >> "$GITHUB_OUTPUT"
-          echo "skip_discord_for_almanac=false" >> "$GITHUB_OUTPUT"
 
       - name: Download built DLL artifact
         if: inputs.publish_discord_only != 'true' && inputs.mod != 'test_discord'
@@ -574,8 +572,7 @@ jobs:
           inputs.create_github_release == 'true' &&
           inputs.test_discord != 'true' &&
           steps.version_check.outputs.github_unchanged != 'true' &&
-          steps.create_github_release_step.outcome == 'success' &&
-          steps.config.outputs.skip_discord_for_almanac != 'true'
+          steps.create_github_release_step.outcome == 'success'
         uses: AzraelGodKing/Discord_Release@main
         with:
           webhook_url: ${{ secrets.DISCORD_WEBHOOK_URL }}
@@ -638,8 +635,7 @@ jobs:
           inputs.dry_run != 'true' &&
           inputs.publish_discord_only == 'true' &&
           inputs.ignore_discord_notify != 'true' &&
-          inputs.test_discord != 'true' &&
-          steps.config.outputs.skip_discord_for_almanac != 'true'
+          inputs.test_discord != 'true'
         uses: AzraelGodKing/Discord_Release@main
         with:
           webhook_url: ${{ secrets.DISCORD_WEBHOOK_URL }}

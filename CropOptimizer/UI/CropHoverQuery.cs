@@ -9,7 +9,7 @@ using ReflectionProbe = SunhavenMods.Shared.ReflectionProbe;
 namespace CropOptimizer.UI
 {
     /// <summary>
-    /// Experimental: find <see cref="Wish.Crop"/> near the mouse in world space for hover tooltips.
+    /// Find <see cref="Wish.Crop"/> near the mouse in world space for hover tooltips.
     /// </summary>
     internal static class CropHoverQuery
     {

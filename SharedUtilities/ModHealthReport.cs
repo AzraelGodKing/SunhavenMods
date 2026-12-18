@@ -1,5 +1,4 @@
 using System;
-using System.Text;
 
 namespace SunhavenMods.Shared
 {
@@ -36,24 +35,6 @@ namespace SunhavenMods.Shared
                 LastError = LastError,
                 ReportedUtc = ReportedUtc
             };
-        }
-
-        public void AppendDiagnosticDump(StringBuilder sb)
-        {
-            if (sb == null)
-                return;
-
-            sb.AppendLine($"guid: {PluginGuid ?? "—"}");
-            sb.AppendLine($"name: {DisplayName ?? "—"}");
-            sb.AppendLine($"version: {PluginVersion ?? "—"}");
-            sb.AppendLine($"shared: {SharedCodeRevision ?? "—"}");
-            sb.AppendLine($"integrations: {IntegrationSummary ?? "—"}");
-            sb.AppendLine($"mode: {Mode ?? "—"}");
-            sb.AppendLine($"character: {(string.IsNullOrEmpty(CharacterName) ? "—" : CharacterName)}");
-            sb.AppendLine($"data loaded: {(DataLoaded.HasValue ? DataLoaded.Value.ToString() : "—")}");
-            sb.AppendLine($"last save: {LastPersistenceOutcome ?? "—"}");
-            sb.AppendLine($"last error: {LastError ?? "—"}");
-            sb.AppendLine($"reported: {(ReportedUtc == default ? "—" : ReportedUtc.ToLocalTime().ToString("u"))}");
         }
     }
 }

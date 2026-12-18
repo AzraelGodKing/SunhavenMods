@@ -54,7 +54,7 @@ namespace HavensAlmanac.UI
         public void ShowBriefing()
         {
             if (!AlmanacConfig.StaticBriefingEnabled) return;
-            if (_aggregator == null || _aggregator.InstalledModCount == 0) return;
+            if (_aggregator == null) return;
 
             _aggregator.RefreshAll();
 

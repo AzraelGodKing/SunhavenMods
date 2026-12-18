@@ -3,7 +3,7 @@
 # Pattern from RimWorld Release & Publish: dispatch → matrix → build → zip →
 # optional GitHub tag Name-vVERSION → optional store upload.
 #
-# Version comes from docs/versions.json (not About.xml). Optional bump_version
+# Version comes from docs/versions.json. Optional bump_version
 # writes that file, syncs plugin/manifest strings, and pushes before the build.
 # Compile uses the self-hosted runner (BepInEx + Sun Haven Managed).
 # PR compile gate is Build mods, not this workflow.

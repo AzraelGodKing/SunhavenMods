@@ -4,7 +4,7 @@ A Sun Haven mod that adds unique racial bonuses, active abilities, drawbacks, an
 
 ## Version
 
-**3.0.1** — published in [`docs/versions.json`](../docs/versions.json). Player-facing store text: [`thunderstore/README.md`](thunderstore/README.md).
+Published in [`docs/versions.json`](../docs/versions.json). Player-facing store text: [`thunderstore/README.md`](thunderstore/README.md).
 
 ## Features
 

@@ -88,46 +88,8 @@ namespace HavensMirror.Gallery
                 if (files.Count == 0)
                     continue;
 
-                Sprite first = null;
-                foreach (LookSlot slot in Enum.GetValues(typeof(LookSlot)))
-                {
-                    string path = GalleryPaths.FindSlotFile(files, slot);
-                    if (path == null)
-                        continue;
-
-                    Sprite sprite = TryLoadImage(path);
-                    if (sprite == null)
-                        continue;
-
-                    _sprites[slot] = sprite;
-                    if (first == null)
-                        first = sprite;
-                }
-
-                // No file uses a known look name (e.g. "MyFarmer.png") — use the first image for every look.
-                if (first == null)
-                {
-                    foreach (string path in files)
-                    {
-                        first = TryLoadImage(path);
-                        if (first == null)
-                            continue;
-
-                        Plugin.Log?.LogInfo(
-                            $"[Gallery] No file named spring/summer/autumn/winter/vows/shore/costume in '{folder}'; " +
-                            $"using '{Path.GetFileName(path)}' for every look.");
-                        break;
-                    }
-                }
-
-                if (first == null)
+                if (!LoadLooks(files, folder, _sprites, _textures, "[Gallery]"))
                     continue;
-
-                foreach (LookSlot slot in Enum.GetValues(typeof(LookSlot)))
-                {
-                    if (!_sprites.ContainsKey(slot))
-                        _sprites[slot] = first;
-                }
 
                 _loadedFrom = folder;
                 string source = files.Count > 0 ? Path.GetDirectoryName(files[0]) : folder;
@@ -140,6 +102,63 @@ namespace HavensMirror.Gallery
                 $"[Gallery] No portrait images loaded for character '{characterName ?? "(none yet)"}'. Checked: " +
                 string.Join("; ", checkedSummary));
             return "No portrait images yet (drop a PNG in gallery/<name>/ or gallery/_shared/, then press Ctrl+F8).";
+        }
+
+        /// <summary>
+        /// Fill <paramref name="into"/> with one sprite per <see cref="LookSlot"/> from <paramref name="files"/>:
+        /// files named after a look go to that look, missing looks reuse the first loaded image, and when no
+        /// file uses a look name the first image is used for every look. Created textures are added to
+        /// <paramref name="textures"/> so the caller can destroy them. Returns false when nothing loaded.
+        /// </summary>
+        internal static bool LoadLooks(
+            List<string> files,
+            string folder,
+            Dictionary<LookSlot, Sprite> into,
+            List<Texture2D> textures,
+            string logTag)
+        {
+            Sprite first = null;
+            foreach (LookSlot slot in Enum.GetValues(typeof(LookSlot)))
+            {
+                string path = GalleryPaths.FindSlotFile(files, slot);
+                if (path == null)
+                    continue;
+
+                Sprite sprite = TryLoadImage(path, textures);
+                if (sprite == null)
+                    continue;
+
+                into[slot] = sprite;
+                if (first == null)
+                    first = sprite;
+            }
+
+            // No file uses a known look name (e.g. "MyFarmer.png") — use the first image for every look.
+            if (first == null)
+            {
+                foreach (string path in files)
+                {
+                    first = TryLoadImage(path, textures);
+                    if (first == null)
+                        continue;
+
+                    Plugin.Log?.LogInfo(
+                        $"{logTag} No file named spring/summer/autumn/winter/vows/shore/costume in '{folder}'; " +
+                        $"using '{Path.GetFileName(path)}' for every look.");
+                    break;
+                }
+            }
+
+            if (first == null)
+                return false;
+
+            foreach (LookSlot slot in Enum.GetValues(typeof(LookSlot)))
+            {
+                if (!into.ContainsKey(slot))
+                    into[slot] = first;
+            }
+
+            return true;
         }
 
         private static string DescribeFolder(string folder, List<string> files)
@@ -160,7 +179,7 @@ namespace HavensMirror.Gallery
             return _sprites.TryGetValue(slot, out var sprite) ? sprite : null;
         }
 
-        private Sprite TryLoadImage(string path)
+        internal static Sprite TryLoadImage(string path, List<Texture2D> textures)
         {
             try
             {
@@ -192,7 +211,7 @@ namespace HavensMirror.Gallery
                     100f);
 
                 sprite.name = texture.name;
-                _textures.Add(texture);
+                textures.Add(texture);
                 Plugin.Log?.LogInfo($"[Gallery] Loaded {path} ({texture.width}x{texture.height}).");
                 return sprite;
             }

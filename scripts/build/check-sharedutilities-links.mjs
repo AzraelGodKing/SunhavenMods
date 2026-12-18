@@ -15,11 +15,6 @@ const sharedFiles = fs
   .filter((f) => f.endsWith(".cs"))
   .sort();
 
-const modDirs = fs
-  .readdirSync(repoRoot, { withFileTypes: true })
-  .filter((d) => d.isDirectory() && fs.existsSync(path.join(repoRoot, d.name, `${d.name}.csproj`) || path.join(repoRoot, d.name)))
-  .map((d) => d.name);
-
 // Find all *.csproj under repo (one level + known mods)
 function findCsprojs(dir, depth = 0, out = []) {
   if (depth > 2) return out;

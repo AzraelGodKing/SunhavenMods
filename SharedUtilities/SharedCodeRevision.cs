@@ -6,6 +6,6 @@ namespace SunhavenMods.Shared
     /// </summary>
     public static class SharedCodeRevision
     {
-        public const string Value = "2026.11.12";
+        public const string Value = "2026.12.10";
     }
 }

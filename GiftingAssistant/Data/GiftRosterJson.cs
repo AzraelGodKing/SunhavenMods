@@ -58,7 +58,34 @@ namespace GiftingAssistant.Data
                     sb.AppendLine();
             }
 
-            sb.AppendLine("  ]");
+            sb.AppendLine("  ],");
+
+            sb.AppendLine("  \"DiscoveredGifts\": {");
+            if (data.DiscoveredGifts != null)
+            {
+                int written = 0;
+                foreach (var pair in data.DiscoveredGifts)
+                {
+                    if (string.IsNullOrEmpty(pair.Key) || pair.Value == null || pair.Value.Count == 0)
+                        continue;
+                    if (written > 0)
+                        sb.AppendLine(",");
+                    sb.Append("    ");
+                    MinimalJsonParser.WriteJsonString(sb, pair.Key);
+                    sb.Append(": [");
+                    for (int d = 0; d < pair.Value.Count; d++)
+                    {
+                        sb.Append(pair.Value[d].ToString(CultureInfo.InvariantCulture));
+                        if (d < pair.Value.Count - 1)
+                            sb.Append(", ");
+                    }
+                    sb.Append("]");
+                    written++;
+                }
+                if (written > 0)
+                    sb.AppendLine();
+            }
+            sb.AppendLine("  }");
             sb.Append("}");
             return sb.ToString();
         }
@@ -123,6 +150,25 @@ namespace GiftingAssistant.Data
 
                     if (!string.IsNullOrEmpty(entry.NpcName))
                         data.Entries.Add(entry);
+                }
+            }
+
+            if (root.TryGetValue("DiscoveredGifts", out var discoveredObj) &&
+                discoveredObj is Dictionary<string, object> discoveredDict)
+            {
+                foreach (var pair in discoveredDict)
+                {
+                    if (string.IsNullOrEmpty(pair.Key) || !(pair.Value is List<object> idList))
+                        continue;
+                    var ids = new List<int>();
+                    foreach (var idObj in idList)
+                    {
+                        int id = MinimalJsonParser.ToInt(idObj);
+                        if (id > 0 && !ids.Contains(id))
+                            ids.Add(id);
+                    }
+                    if (ids.Count > 0)
+                        data.DiscoveredGifts[pair.Key] = ids;
                 }
             }
 

@@ -1,4 +1,5 @@
 using HavensMirror.Config;
+using HavensMirror.Dialogue;
 using HavensMirror.Gallery;
 using SunhavenMods.Shared;
 using UnityEngine;
@@ -25,6 +26,7 @@ namespace HavensMirror.Hotkeys
                 return;
 
             CheckReloadHotkey();
+            CheckNpcPortraitHotkey();
             TickFolderSync();
         }
 
@@ -58,6 +60,36 @@ namespace HavensMirror.Hotkeys
 
             Plugin.Log?.LogInfo("[Gallery] Reload hotkey pressed.");
             Plugin.ReloadGallery(notify: MirrorOptions.NotifyOnReload?.Value ?? true);
+        }
+
+        private void CheckNpcPortraitHotkey()
+        {
+            KeyCode key = MirrorOptions.SwitchNpcPortraitKey?.Value ?? KeyCode.None;
+            if (key == KeyCode.None || !UnityEngine.Input.GetKeyDown(key))
+                return;
+
+            KeyCode modifier = MirrorOptions.SwitchNpcPortraitModifier?.Value ?? KeyCode.None;
+            if (modifier != KeyCode.None && !IsModifierHeld(modifier))
+                return;
+
+            if (MirrorOptions.ReplaceNpcPortraits == null || !MirrorOptions.ReplaceNpcPortraits.Value)
+                return;
+
+            string npcName = NpcPortraitSwap.ShowingNpcName;
+            if (string.IsNullOrWhiteSpace(npcName))
+            {
+                Plugin.Log?.LogDebug("[NPC] Switch hotkey pressed with no NPC portrait on screen.");
+                return;
+            }
+
+            bool back = modifier != KeyCode.LeftShift && modifier != KeyCode.RightShift
+                        && (UnityEngine.Input.GetKey(KeyCode.LeftShift) || UnityEngine.Input.GetKey(KeyCode.RightShift));
+            string message = Plugin.NpcShelf?.Cycle(npcName, back ? -1 : 1);
+            if (message == null)
+                message = $"{npcName.Trim()} has no custom portraits in gallery/{GalleryPaths.NpcFolderName}/";
+
+            if (MirrorOptions.NotifyOnNpcPortraitSwitch?.Value ?? true)
+                Plugin.Notify($"[Haven's Mirror] {message}");
         }
 
         /// <summary>

@@ -112,6 +112,40 @@ namespace GiftingAssistant.Data
         }
 
         /// <summary>
+        /// Fog of war: remembers that <paramref name="itemId"/> was given to <paramref name="npcName"/>.
+        /// Returns true when this is a new discovery.
+        /// </summary>
+        public bool RecordGiftGiven(string npcName, int itemId)
+        {
+            if (_data == null || string.IsNullOrEmpty(npcName) || itemId <= 0)
+                return false;
+
+            if (_data.DiscoveredGifts == null)
+                _data.DiscoveredGifts = new Dictionary<string, List<int>>(StringComparer.OrdinalIgnoreCase);
+
+            if (!_data.DiscoveredGifts.TryGetValue(npcName, out var ids) || ids == null)
+            {
+                ids = new List<int>();
+                _data.DiscoveredGifts[npcName] = ids;
+            }
+
+            if (ids.Contains(itemId))
+                return false;
+
+            ids.Add(itemId);
+            Touch();
+            return true;
+        }
+
+        /// <summary>True once <paramref name="itemId"/> has been given to this NPC (fog of war).</summary>
+        public bool IsGiftDiscovered(string npcName, int itemId)
+        {
+            if (_data?.DiscoveredGifts == null || string.IsNullOrEmpty(npcName))
+                return false;
+            return _data.DiscoveredGifts.TryGetValue(npcName, out var ids) && ids != null && ids.Contains(itemId);
+        }
+
+        /// <summary>
         /// Clears manual gifted flags for a new day. Returns true if anything changed.
         /// </summary>
         public bool ResetDailyGifted(string newDateKey)

@@ -467,15 +467,15 @@ namespace HavensBirthright
                 if (newHP < 1f) newHP = 1f;
                 ReflectionHelper.SetInstanceValue(player, "Health", newHP);
 
-                Plugin.Log?.LogInfo($"[TidalBlessing] Watered {plotsWatered}/{hoedFound} hoed tiles via farmingData scan");
+                Plugin.Log?.LogDebug($"[TidalBlessing] Watered {plotsWatered}/{hoedFound} hoed tiles via farmingData scan");
             }
             else if (hoedFound > 0)
             {
-                Plugin.Log?.LogInfo($"[TidalBlessing] Found {hoedFound} hoed tiles but Water() returned false for all");
+                Plugin.Log?.LogDebug($"[TidalBlessing] Found {hoedFound} hoed tiles but Water() returned false for all");
             }
             else
             {
-                Plugin.Log?.LogInfo("[TidalBlessing] No hoed tiles in farmingData");
+                Plugin.Log?.LogDebug("[TidalBlessing] No hoed tiles in farmingData");
             }
         }
 
