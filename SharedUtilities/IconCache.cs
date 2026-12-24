@@ -580,7 +580,7 @@ namespace SunhavenMods.Shared
         /// <summary>
         /// Get cache statistics.
         /// </summary>
-        public static (int loaded, int loading, int failed) GetStats()
+        private static (int loaded, int loading, int failed) GetStats()
         {
             return (_iconCache.Count, _loadingItems.Count, _failedItems.Count);
         }

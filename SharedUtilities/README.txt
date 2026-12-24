@@ -13,20 +13,8 @@ NAMESPACE
 ---------
 All utilities use: SunhavenMods.Shared
 
-HOW TO LINK IN VISUAL STUDIO
-----------------------------
-1. Right-click your mod project in Solution Explorer
-2. Add > Existing Item...
-3. Navigate to SharedUtilities folder
-4. Select the file(s) you need
-5. Click the dropdown arrow on "Add" button
-6. Select "Add as Link"
-
-This creates a link to the shared file rather than copying it.
-Changes to the shared file will affect all mods that link to it.
-
-HOW TO LINK IN .CSPROJ (Manual Method)
---------------------------------------
+HOW TO LINK IN .CSPROJ
+----------------------
 Import the baseline, then add extra files the mod needs:
 
   <Import Project="..\SharedUtilities\SharedUtilities.Baseline.props" />

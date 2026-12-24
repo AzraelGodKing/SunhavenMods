@@ -21,16 +21,22 @@ Workflows pass these as MSBuild properties (game mount is treated as read-only; 
 
 Copy required managed references from a Sun Haven install into the runner mounts above.
 
-Minimum required DLLs in the Managed folder (same set as [`scripts/build/check-sunhaven-refs.ps1`](../scripts/build/check-sunhaven-refs.ps1)):
+Minimum required DLLs (same set as [`scripts/build/check-sunhaven-refs.ps1`](../scripts/build/check-sunhaven-refs.ps1)):
+
+Managed (`Sun Haven_Data/Managed`):
 
 - `Assembly-CSharp.dll`
-- `BepInEx.dll`
 - `UnityEngine.CoreModule.dll`
 - `UnityEngine.dll`
 - `Unity.TextMeshPro.dll`
 - `mscorlib.dll`
 - `System.dll`
 - `System.Core.dll`
+
+BepInEx core (`BepInEx/core`):
+
+- `BepInEx.dll`
+- `0Harmony.dll`
 
 ## Start and Validate
 

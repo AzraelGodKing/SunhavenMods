@@ -5,6 +5,9 @@
 .DESCRIPTION
     This script is intended for local/self-hosted CI preflight checks.
     It does not modify files and exits non-zero when references are missing.
+
+    Game assemblies are under Sun Haven_Data\Managed.
+    BepInEx.dll and 0Harmony.dll live under BepInEx\core (same layout as Directory.Build.props).
 #>
 
 param(
@@ -25,10 +28,15 @@ if (-not (Test-Path $managedPath)) {
     exit 1
 }
 
-# Baseline references commonly required across Sun Haven mods.
-$requiredDlls = @(
+$bepInExCorePath = Join-Path $SunHavenPath "BepInEx\core"
+if (-not (Test-Path $bepInExCorePath)) {
+    Write-Error "BepInEx core path not found: $bepInExCorePath"
+    exit 1
+}
+
+# Game assemblies under Sun Haven_Data\Managed (Directory.Build.props ManagedPath).
+$requiredManagedDlls = @(
     "Assembly-CSharp.dll",
-    "BepInEx.dll",
     "UnityEngine.CoreModule.dll",
     "UnityEngine.dll",
     "Unity.TextMeshPro.dll",
@@ -37,18 +45,30 @@ $requiredDlls = @(
     "System.Core.dll"
 )
 
+# BepInEx / Harmony live under BepInEx\core, not Managed.
+$requiredBepInExDlls = @(
+    "BepInEx.dll",
+    "0Harmony.dll"
+)
+
 $missing = @()
-foreach ($dll in $requiredDlls) {
+foreach ($dll in $requiredManagedDlls) {
     $dllPath = Join-Path $managedPath $dll
     if (-not (Test-Path $dllPath)) {
-        $missing += $dll
+        $missing += $dllPath
+    }
+}
+foreach ($dll in $requiredBepInExDlls) {
+    $dllPath = Join-Path $bepInExCorePath $dll
+    if (-not (Test-Path $dllPath)) {
+        $missing += $dllPath
     }
 }
 
 if ($missing.Count -gt 0) {
-    Write-Host "Missing required references in $managedPath:" -ForegroundColor Red
+    Write-Host "Missing required references:" -ForegroundColor Red
     $missing | ForEach-Object { Write-Host "  - $_" -ForegroundColor Red }
     exit 1
 }
 
-Write-Host "Reference preflight passed: all required DLLs present in $managedPath" -ForegroundColor Green
+Write-Host "Reference preflight passed: Managed DLLs in $managedPath; BepInEx/Harmony in $bepInExCorePath" -ForegroundColor Green

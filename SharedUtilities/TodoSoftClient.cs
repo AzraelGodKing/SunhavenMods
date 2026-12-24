@@ -7,7 +7,7 @@ using BepInEx.Logging;
 namespace SunhavenMods.Shared
 {
     /// <summary>
-    /// Shared soft-dependency client for Sun Haven Todo (AZR-255).
+    /// Shared soft-dependency client for Sun Haven Todo.
     /// Locates the Todo plugin through the Chainloader and hands out a
     /// <see cref="TodoManagerReflection"/> bound to its live TodoManager, so no consumer
     /// references Todo's assembly or reflects into it directly.

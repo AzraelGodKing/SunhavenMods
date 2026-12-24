@@ -40,7 +40,7 @@ namespace SunhavenMods.Shared
 
     /// <summary>
     /// The Sun Haven Todo API that suite mods use, bound by reflection to a live
-    /// <c>SunhavenTodo.Data.TodoManager</c> (AZR-255). Every member name the suite depends on is
+    /// <c>SunhavenTodo.Data.TodoManager</c>. Every member name the suite depends on is
     /// resolved here, and <c>SunhavenTodo/Tests</c> binds it to the real TodoManager so a rename
     /// fails CI instead of silently disabling integrations at runtime.
     /// No BepInEx or Unity dependencies.

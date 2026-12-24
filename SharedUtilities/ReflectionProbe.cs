@@ -5,7 +5,7 @@ using BepInEx.Logging;
 namespace SunhavenMods.Shared
 {
     /// <summary>
-    /// Reflection probe helper: log the first failure per call-site, then stay silent (AZR-254).
+    /// Reflection probe helper: log the first failure per call-site, then stay silent.
     /// </summary>
     public static class ReflectionProbe
     {

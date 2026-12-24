@@ -141,9 +141,6 @@ namespace HavensAlmanac
             TryRegisterProvider(pluginInfos, "com.azraelgodking.havensbirthright",
                 () => new Integration.BirthrightDataProvider(), "HavensBirthright");
 
-            TryRegisterProvider(pluginInfos, "com.azraelgodking.havendevtools",
-                () => new Integration.DevToolsDataProvider(), "HavenDevTools");
-
             TryRegisterProvider(pluginInfos, "com.azraelgodking.cropoptimizer",
                 () => new Integration.CropOptimizerDataProvider(), "CropOptimizer");
 

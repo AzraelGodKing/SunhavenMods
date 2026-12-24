@@ -15,7 +15,6 @@ namespace SunHavenMuseumUtilityTracker.Data
         private bool _isDirty;
 
         public event Action OnDonationsChanged;
-        public event Action OnDataLoaded;
 
         public bool IsDirty => _isDirty;
         public bool IsLoaded => _donationData != null;
@@ -32,7 +31,6 @@ namespace SunHavenMuseumUtilityTracker.Data
             _currentCharacter = characterName;
             _donationData = data ?? new DonationData(characterName);
             _isDirty = false;
-            OnDataLoaded?.Invoke();
             Plugin.Log?.LogInfo($"DonationManager: Loaded data for {characterName} with {_donationData.DonatedItemIds.Count} donated items");
         }
 
