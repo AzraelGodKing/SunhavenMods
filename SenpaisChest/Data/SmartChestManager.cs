@@ -3,8 +3,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
+using BepInEx.Bootstrap;
 using HarmonyLib;
+using SenpaisChest.ChestLabels.Extensions;
 using SunhavenMods.Shared;
+using SunHavenMuseumUtilityTracker.Data;
 using UnityEngine;
 using Wish;
 
@@ -21,13 +25,12 @@ namespace SenpaisChest.Data
         private readonly Dictionary<int, string> _categoryCache = new Dictionary<int, string>();
 
         // Reflection cache
-        private static FieldInfo _chestDataField;
         private static object _notificationStackInstance;
         private static MethodInfo _sendNotificationMethod;
         private static MethodInfo _databaseGetDataMethod;
         private static bool _reflectionInitialized;
 
-        // AZR-730: chest IDs are position strings; cache per chest instance and only re-format when it moves.
+        // Chest IDs are position strings; cache per chest instance and only re-format when it moves.
         private static readonly Dictionary<int, CachedChestId> _chestIdCache = new Dictionary<int, CachedChestId>();
 
         private struct CachedChestId
@@ -36,18 +39,12 @@ namespace SenpaisChest.Data
             public string Id;
         }
 
-        // AZR-730: per-scan memo of rule results, keyed by rule list then item id. Every source chest
+        // Per-scan memo of rule results, keyed by rule list then item id. Every source chest
         // is checked against every smart chest, so the same (rules, item) pair repeats many times per scan.
         // Only non-null while ExecuteScan runs, so UI-side rule edits never see stale results.
         private Dictionary<List<SmartChestRule>, Dictionary<int, bool>> _scanMatchCache;
 
-        // Museum donation check cache (S.M.U.T. integration via reflection)
-        private static bool _museumReflectionInitialized;
-        private static bool _museumModAvailable;
-        private static MethodInfo _getDonationManagerMethod;
-        private static MethodInfo _hasDonatedByGameIdMethod;
-        private static MethodInfo _findByGameItemIdMethod;
-        private static PropertyInfo _isLoadedProperty;
+        private static bool? _smutPluginPresent;
 
         public bool IsDirty => _isDirty;
 
@@ -246,22 +243,12 @@ namespace SenpaisChest.Data
         #region Reflection Helpers
 
         /// <summary>
-        /// Gets the display name for a chest using the cached Chest.data field.
+        /// Gets the display name for a chest, or "Chest" if the name is empty.
         /// </summary>
         public static string GetChestName(Chest chest)
         {
-            try
-            {
-                InitReflection();
-                if (_chestDataField != null)
-                {
-                    var chestData = _chestDataField.GetValue(chest) as ChestData;
-                    if (chestData != null && !string.IsNullOrEmpty(chestData.name))
-                        return chestData.name;
-                }
-            }
-            catch (Exception ex) { Plugin.Log?.LogDebug($"[SmartChestManager] GetChestName: {ex.Message}"); }
-            return "Chest";
+            var name = chest.GetChestData().name;
+            return string.IsNullOrEmpty(name) ? "Chest" : name;
         }
 
         private static void InitReflection()
@@ -271,11 +258,6 @@ namespace SenpaisChest.Data
 
             try
             {
-                // Cache Chest.data field
-                _chestDataField = typeof(Chest).GetField("data",
-                    BindingFlags.NonPublic | BindingFlags.Instance);
-
-                // Cache Database.GetData<ItemData> via reflection
                 var databaseType = AccessTools.TypeByName("Wish.Database") ?? AccessTools.TypeByName("Database");
                 if (databaseType != null)
                 {
@@ -326,17 +308,7 @@ namespace SenpaisChest.Data
 
         private bool IsChestInUse(Chest chest)
         {
-            try
-            {
-                InitReflection();
-                if (_chestDataField != null)
-                {
-                    var chestData = _chestDataField.GetValue(chest) as ChestData;
-                    return chestData?.inUse ?? false;
-                }
-            }
-            catch (Exception ex) { Plugin.Log?.LogDebug($"[SmartChestManager] IsChestInUse: {ex.Message}"); }
-            return false;
+            return chest.GetChestData().inUse;
         }
 
         #endregion
@@ -787,86 +759,16 @@ namespace SenpaisChest.Data
         }
 
         /// <summary>
-        /// Checks if an item is a museum item that hasn't been donated yet.
-        /// Uses reflection to access S.M.U.T. (soft dependency).
+        /// Museum item that has not been donated yet. Matches nothing when S.M.U.T. is missing.
         /// </summary>
         private static bool IsMuseumItemNotDonated(int itemId)
         {
-            if (!_museumReflectionInitialized)
-            {
-                _museumReflectionInitialized = true;
-                try
-                {
-                    var pluginType = AccessTools.TypeByName("SunHavenMuseumUtilityTracker.Plugin");
-                    if (pluginType != null)
-                    {
-                        _getDonationManagerMethod = pluginType.GetMethod("GetDonationManager",
-                            BindingFlags.Public | BindingFlags.Static);
-
-                        var contentType = AccessTools.TypeByName("SunHavenMuseumUtilityTracker.Data.MuseumContent");
-                        if (contentType != null)
-                        {
-                            _findByGameItemIdMethod = contentType.GetMethod("FindByGameItemId",
-                                BindingFlags.Public | BindingFlags.Static);
-                        }
-
-                        _museumModAvailable = _getDonationManagerMethod != null && _findByGameItemIdMethod != null;
-
-                        if (_museumModAvailable)
-                            Plugin.Log?.LogInfo("[Museum] S.M.U.T. integration available for isNotDonated rule");
-                        else
-                            Plugin.Log?.LogWarning("[Museum] S.M.U.T. found but missing expected methods");
-                    }
-                    else
-                    {
-                        Plugin.Log?.LogInfo("[Museum] S.M.U.T. not installed — isNotDonated rule will not match any items");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    Plugin.Log?.LogWarning($"[Museum] Failed to initialize S.M.U.T. reflection: {ex.Message}");
-                }
-            }
-
-            if (!_museumModAvailable)
+            if (!IsSmutPluginPresent())
                 return false;
 
             try
             {
-                // Check if it's a museum item
-                var museumItem = _findByGameItemIdMethod.Invoke(null, new object[] { itemId });
-                if (museumItem == null)
-                    return false;
-
-                // Get the donation manager (re-fetch each time in case it was recreated)
-                var donationManager = _getDonationManagerMethod.Invoke(null, null);
-                if (donationManager == null)
-                    return false;
-
-                // Cache the HasDonatedByGameId method if needed
-                if (_hasDonatedByGameIdMethod == null)
-                {
-                    _hasDonatedByGameIdMethod = donationManager.GetType().GetMethod("HasDonatedByGameId",
-                        BindingFlags.Public | BindingFlags.Instance);
-                    if (_hasDonatedByGameIdMethod == null)
-                        return false;
-
-                    // Also get IsLoaded property
-                    _isLoadedProperty = donationManager.GetType().GetProperty("IsLoaded",
-                        BindingFlags.Public | BindingFlags.Instance);
-                }
-
-                // Check if donation data is loaded
-                if (_isLoadedProperty != null)
-                {
-                    var isLoaded = (bool)_isLoadedProperty.GetValue(donationManager);
-                    if (!isLoaded)
-                        return false;
-                }
-
-                // Check if NOT donated
-                var isDonated = (bool)_hasDonatedByGameIdMethod.Invoke(donationManager, new object[] { itemId });
-                return !isDonated;
+                return IsMuseumItemNotDonatedCore(itemId);
             }
             catch (Exception ex)
             {
@@ -875,10 +777,42 @@ namespace SenpaisChest.Data
             }
         }
 
+        private static bool IsSmutPluginPresent()
+        {
+            if (_smutPluginPresent.HasValue)
+                return _smutPluginPresent.Value;
+
+            try
+            {
+                var infos = Chainloader.PluginInfos;
+                _smutPluginPresent = infos != null && infos.ContainsKey(SuitePluginGuids.Smut);
+            }
+            catch
+            {
+                _smutPluginPresent = false;
+            }
+
+            return _smutPluginPresent.Value;
+        }
+
+        // Separate method so a missing SMUT assembly cannot TypeLoad the scan path (soft dependency).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static bool IsMuseumItemNotDonatedCore(int itemId)
+        {
+            var donationManager = SunHavenMuseumUtilityTracker.Plugin.GetDonationManager();
+            if (donationManager == null || !donationManager.IsLoaded)
+                return false;
+
+            if (MuseumContent.FindByGameItemId(itemId) == null)
+                return false;
+
+            return !donationManager.HasDonatedByGameId(itemId);
+        }
+
         #endregion
     }
 
-    /// <summary>Caches ToString() of enum-like values so rule matching does not allocate a string per slot (AZR-730).</summary>
+    /// <summary>Caches ToString() of enum-like values so rule matching does not allocate a string per slot.</summary>
     internal static class EnumNameCache
     {
         public static string Get<T>(T value) => value == null ? null : Cache<T>.Get(value);
