@@ -17,6 +17,7 @@ namespace TheVault.Patches
         private static string _lastCharacterNameLog = null;
         private static bool _warnedCurrentCharacterFallback;
         private static readonly object _contextLoadLock = new object();
+        // Harmony HomeMenu/TitleScreen.Start and the sceneLoaded fallback can fire in the same return-to-menu.
         private static float _lastSaveAndResetRealtime = -100f;
         private const float SaveAndResetDedupSeconds = 1.5f;
 
