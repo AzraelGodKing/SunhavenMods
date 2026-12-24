@@ -4,6 +4,10 @@ Internal engineering log: **CI**, **release automation**, **scripts**, **docs in
 
 ---
 
+## 2026-12-24
+
+- **Crop Optimizer dead-code cleanup (no version bump):** Repo-wide grep of C#, tests, strings, Harmony, XML, and reflection before each delete. Deleted write-only `CropInstanceRegistry` (`ActiveCropIds` was never read) and its call sites in `CropGrowthPatch`, `CropSceneCache`, and `CharacterLoadPatch`. Dropped the dead `else` in `CharacterLoadPatch.OnAfterLoadCharacter` (`_forecast` is always set by `Apply`). Deleted unused `CropGrowthPatch.TryReadIntMember`, `CropTileReflection._wateredTilesField` / `NextOffset`, `CropHudView.Destroy` (`CropHUD` destroys the canvas parent), and `TileSelectionAssetLoader.FrameGreenOutline` plus `CreateSimpleSprite` (no longer instantiates sheet frame 2). Live forecast prune, HUD teardown, and yellow/green/mana highlights are unchanged. No version bump.
+
 ## 2026-12-10
 
 - **SharedUtilities unused-API cleanup (no version bump):** Repo-wide grep of C#, tests, strings, Harmony, XML, and reflection before each delete. Deleted unused `ReflectionProbe.Try(Action)` / `Try(Func<T>)` (`LogOnce` stays). Deleted public `VaultCryptography.TryLegacyDecryption` (load path is private `TryLegacyKeyStrings`). Deleted `ModHealthReport.AppendDiagnosticDump` (dashboard dump is `MergedModHealthRow.AppendDiagnosticDump`). Deleted `ModDiagnostics.GetReport` (aggregator reads `ReportsByPluginGuid` via reflection). Deleted unread `ModLocalization.ForceEnglish` getter (`SetForceEnglish` / config `ForceEnglish` stay). Deleted `PersistentRunnerBase.HeartbeatInterval` and its heartbeat logging (never overridden; README example dropped). Rewrote `SharedUtilities/README.txt` FILES list to a pointer at `*.cs` + `SharedUtilities.Baseline.props`. Dropped `IconCache.IsIconLoaded(string)` — The Vault HUD/UI call it with currency ids. Left `SuitePluginGuids.HavensMirror` and `GiftingAssistant/` alone (#203 / #204). `SharedCodeRevision.Value` `2026.11.12` → `2026.12.10`.

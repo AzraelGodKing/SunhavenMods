@@ -83,20 +83,6 @@ namespace CropOptimizer.UI
                     : ModLocalization.T("crop.hud.tooltipToggle.off"));
         }
 
-        public void Destroy()
-        {
-            if (_panel != null)
-            {
-                UnityEngine.Object.Destroy(_panel);
-                _panel = null;
-                _panelRt = null;
-                _titleLabel = null;
-                _trackedLabel = null;
-                _valueLabel = null;
-                _dragHandle = null;
-            }
-        }
-
         private void Build()
         {
             if (_canvasRoot == null) return;
