@@ -30,24 +30,6 @@ namespace SunhavenMods.Shared
             }
         }
 
-        public static void ReportRuntime(string pluginGuid, Action<ModHealthReport> update)
-        {
-            if (string.IsNullOrWhiteSpace(pluginGuid) || update == null)
-                return;
-
-            lock (Lock)
-            {
-                if (!ReportsByPluginGuid.TryGetValue(pluginGuid, out var report))
-                {
-                    report = new ModHealthReport { PluginGuid = pluginGuid };
-                    ReportsByPluginGuid[pluginGuid] = report;
-                }
-
-                update(report);
-                report.ReportedUtc = DateTime.UtcNow;
-            }
-        }
-
         public static string FormatHealthLogLine(ModHealthReport report)
         {
             if (report == null)

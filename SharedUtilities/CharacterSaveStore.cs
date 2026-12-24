@@ -33,7 +33,7 @@ namespace SunhavenMods.Shared
         /// Windows filename invalid set (C0 controls plus <c>" &lt; &gt; | : * ? \ /</c>).
         /// <see cref="Path.GetInvalidFileNameChars"/> is OS-specific — Linux CI only rejects
         /// NUL and '/', so ':' and tabs would otherwise survive and <c>Trim()</c> would strip
-        /// tabs instead of turning them into underscores (AZR-239 / AZR-247).
+        /// tabs instead of turning them into underscores.
         /// </summary>
         private static readonly char[] InvalidFileNameChars = BuildInvalidFileNameChars();
 

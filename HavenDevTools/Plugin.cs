@@ -197,7 +197,10 @@ namespace HavenDevTools
                 if (_staticBundleInspector == null) _staticBundleInspector = new BundleInspector();
                 if (_staticRaceModifierTracker == null) _staticRaceModifierTracker = new RaceModifierTracker();
                 if (_staticCommandConsole == null) _staticCommandConsole = new CommandConsole();
-                if (_staticLogViewer == null) _staticLogViewer = new LogViewerPanel();
+                if (_staticLogViewer == null)
+                    _staticLogViewer = new LogViewerPanel();
+                else
+                    _staticLogViewer.Attach();
             }
             catch (Exception ex)
             {
@@ -315,6 +318,7 @@ namespace HavenDevTools
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
             ModConfig.UnsubscribeSettingChanged();
+            _staticLogViewer?.Detach();
 
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
             string sceneLower = sceneName.ToLowerInvariant();
@@ -390,9 +394,6 @@ namespace HavenDevTools
     /// </summary>
     public class PersistentRunner : MonoBehaviour
     {
-        private float _heartbeatTimer = 0f;
-        private int _heartbeatCount = 0;
-        private const float HEARTBEAT_INTERVAL = 30f;
         private bool _syncedTheVaultInspectorOnce;
 
         private void Awake()
@@ -412,14 +413,6 @@ namespace HavenDevTools
             }
 
             CheckHotkeys();
-
-            _heartbeatTimer += Time.deltaTime;
-            if (_heartbeatTimer >= HEARTBEAT_INTERVAL)
-            {
-                _heartbeatTimer = 0f;
-                _heartbeatCount++;
-                Plugin.Log?.LogDebug($"[PersistentRunner Heartbeat #{_heartbeatCount}] Player: {Plugin.CurrentPlayerName ?? "none"}");
-            }
         }
 
         private void CheckHotkeys()

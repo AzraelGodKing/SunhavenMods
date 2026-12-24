@@ -11,17 +11,15 @@ namespace SunhavenMods.Shared
         private static Texture2D _bgMilestone;
         private static Texture2D _fillStandard;
         private static Texture2D _fillMilestone;
-        private static Texture2D _heartIcon;
         private static bool _loadAttempted;
 
         public static bool IsLoaded =>
-            _heartIcon != null && _bgStandard != null && _bgMilestone != null;
+            _bgStandard != null && _bgMilestone != null;
 
         public static Texture2D BgStandard => _bgStandard;
         public static Texture2D BgMilestone => _bgMilestone;
         public static Texture2D FillStandard => _fillStandard;
         public static Texture2D FillMilestone => _fillMilestone;
-        public static Texture2D HeartIcon => _heartIcon;
 
         public static void EnsureLoaded()
         {
@@ -37,7 +35,6 @@ namespace SunhavenMods.Shared
             _bgMilestone = LoadPng(Path.Combine(dir, "hearts_bg_21-25.png"));
             _fillStandard = LoadPng(Path.Combine(dir, "hearts_fill_1-10.png"));
             _fillMilestone = LoadPng(Path.Combine(dir, "hearts_fill_21-25.png"));
-            _heartIcon = LoadPng(Path.Combine(dir, "heart_icon.png"));
         }
 
         private static string ResolveAssetsDirectory()

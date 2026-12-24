@@ -91,7 +91,7 @@ namespace SunhavenMods.Shared
 
         private static string DecryptCsvault2(byte[] cipherData, string playerName, string alternateKeyName)
         {
-            // 1–2) Steam-keyed primary when Steam is up, then the player-portable key regardless of Steam state (AZR-242)
+            // 1–2) Steam-keyed primary when Steam is up, then the player-portable key regardless of Steam state
             string steamId = GetSteamIdForLegacyKey();
             string json;
             if (!string.IsNullOrEmpty(steamId))
@@ -205,7 +205,7 @@ namespace SunhavenMods.Shared
 
         /// <summary>
         /// Caches only a successful lookup. A miss is retried on the next call so a late-loading Steamworks
-        /// is still picked up instead of being latched as "no Steam" for the whole session (AZR-242).
+        /// is still picked up instead of being latched as "no Steam" for the whole session.
         /// </summary>
         private static string GetSteamIdForLegacyKey()
         {

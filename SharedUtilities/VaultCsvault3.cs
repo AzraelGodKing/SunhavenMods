@@ -6,7 +6,7 @@ using System.Text;
 namespace SunhavenMods.Shared
 {
     /// <summary>
-    /// CSVAULT3 vault file format (AZR-243). Tamper and corruption detection for local saves, not confidentiality
+    /// CSVAULT3 vault file format. Tamper and corruption detection for local saves, not confidentiality
     /// against the file's owner.
     /// <para>
     /// Layout: <c>"CSVAULT3" | version(1) | keyKind(1) | salt(16) | iv(16) | AES-256-CBC ciphertext | HMAC-SHA256(32)</c>.
@@ -14,7 +14,7 @@ namespace SunhavenMods.Shared
     /// </para>
     /// <para>
     /// Keys come from PBKDF2-HMAC-SHA256 over the player identity with a random per-vault salt. The identity is
-    /// player-only so the key never depends on whether Steamworks has loaded yet (AZR-242).
+    /// player-only so the key never depends on whether Steamworks has loaded yet.
     /// </para>
     /// Kept free of Unity and BepInEx so the net8 test project can link it.
     /// </summary>

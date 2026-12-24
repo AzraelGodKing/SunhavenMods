@@ -49,7 +49,7 @@ namespace SunhavenMods.Shared
         /// <summary>
         /// Checks if the current active scene is a menu scene.
         /// </summary>
-        public static bool IsCurrentSceneMenu()
+        private static bool IsCurrentSceneMenu()
         {
             return IsMenuScene(SceneManager.GetActiveScene().name);
         }

@@ -120,7 +120,7 @@ namespace SunhavenMods.Shared
         /// <summary>
         /// Appends <paramref name="callback"/> without dropping listeners already on the field.
         /// A failed <c>as UnityAction</c> used to take the null branch and replace the whole
-        /// invocation list, which removed another mod's day-start hook (AZR-437).
+        /// invocation list, which removed another mod's day-start hook.
         /// </summary>
         private static bool TryCombineCallback(FieldInfo field, object instance, UnityAction callback, Action<string> logWarning)
         {

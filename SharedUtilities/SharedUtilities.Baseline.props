@@ -1,6 +1,6 @@
 <Project>
   <!--
-    Baseline SharedUtilities compile links (AZR-256).
+    Baseline SharedUtilities compile links.
     Import from each mod csproj, then add optional files explicitly.
   -->
   <ItemGroup>

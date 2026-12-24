@@ -25,11 +25,20 @@ namespace HavenDevTools.UI
 
         public LogViewerPanel()
         {
-            if (!_listenerAttached)
-            {
-                BepInEx.Logging.Logger.Listeners.Add(_captureListener);
-                _listenerAttached = true;
-            }
+            Attach();
+        }
+
+        public void Detach()
+        {
+            _captureListener.Dispose();
+        }
+
+        internal void Attach()
+        {
+            if (_listenerAttached)
+                return;
+            BepInEx.Logging.Logger.Listeners.Add(_captureListener);
+            _listenerAttached = true;
         }
 
         private class LogCaptureListener : ILogListener
@@ -39,7 +48,13 @@ namespace HavenDevTools.UI
                 OnLog(eventArgs);
             }
 
-            public void Dispose() { }
+            public void Dispose()
+            {
+                if (!_listenerAttached)
+                    return;
+                BepInEx.Logging.Logger.Listeners.Remove(this);
+                _listenerAttached = false;
+            }
         }
 
         private static void OnLog(LogEventArgs e)

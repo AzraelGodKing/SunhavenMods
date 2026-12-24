@@ -22,7 +22,7 @@ namespace SunhavenMods.Shared
 
         // Member lookups by name are cached per (type, name), including misses, so callers that read
         // game state by name every few frames (Haven's Birthright stat cache, combat patches) stop
-        // paying for Type.GetProperty / GetField and the base-type walk on every call (AZR-729).
+        // paying for Type.GetProperty / GetField and the base-type walk on every call.
         // Types never change at runtime, so entries never need invalidating.
         private sealed class MemberAccessor
         {
