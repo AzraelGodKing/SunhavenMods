@@ -100,7 +100,7 @@ namespace GiftingAssistant.Data
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[GiftRosterJson] Deserialize failed: {ex}");
+                Plugin.Log?.LogWarning($"[GiftRosterJson] Deserialize failed: {ex}");
                 return null;
             }
         }

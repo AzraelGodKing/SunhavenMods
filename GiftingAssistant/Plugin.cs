@@ -311,23 +311,7 @@ namespace GiftingAssistant
                 OvernightHookUtility.TryUnhookOvernightEvent(
                     ref _overnightHooked,
                     ref _overnightCallback,
-                    type =>
-                    {
-                        try
-                        {
-                            var singletonBaseType = AccessTools.TypeByName("Wish.SingletonBehaviour`1");
-                            if (singletonBaseType != null)
-                            {
-                                var genericType = singletonBaseType.MakeGenericType(type);
-                                return genericType.GetProperty("Instance")?.GetValue(null);
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            System.Diagnostics.Debug.WriteLine($"[GiftingAssistant] TryUnhookOvernight resolver failed: {ex.Message}");
-                        }
-                        return null;
-                    },
+                    ResolveSingletonInstance,
                     msg => Log?.LogInfo(msg),
                     msg => Log?.LogWarning(msg));
 
@@ -499,23 +483,7 @@ namespace GiftingAssistant
                 ref _overnightHooked,
                 ref _overnightCallback,
                 OnNewDay,
-                type =>
-                {
-                    try
-                    {
-                        var singletonBaseType = AccessTools.TypeByName("Wish.SingletonBehaviour`1");
-                        if (singletonBaseType != null)
-                        {
-                            var genericType = singletonBaseType.MakeGenericType(type);
-                            return genericType.GetProperty("Instance")?.GetValue(null);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"[GiftingAssistant] TryHookOvernight resolver failed: {ex.Message}");
-                    }
-                    return null;
-                },
+                ResolveSingletonInstance,
                 msg => Log?.LogInfo(msg),
                 msg => Log?.LogWarning(msg));
         }
@@ -567,20 +535,15 @@ namespace GiftingAssistant
                 int day = AccessTools.Property(dayCycleType, "MonthDay")?.GetValue(null) is int d ? d : 0;
 
                 string season = "";
-                var singletonBaseType = AccessTools.TypeByName("Wish.SingletonBehaviour`1");
-                if (singletonBaseType != null)
-                {
-                    var genericType = singletonBaseType.MakeGenericType(dayCycleType);
-                    var instance = genericType.GetProperty("Instance")?.GetValue(null);
-                    if (instance != null)
-                        season = AccessTools.Property(dayCycleType, "Season")?.GetValue(instance)?.ToString() ?? "";
-                }
+                var instance = ResolveSingletonInstance(dayCycleType);
+                if (instance != null)
+                    season = AccessTools.Property(dayCycleType, "Season")?.GetValue(instance)?.ToString() ?? "";
 
                 return $"{year}_{season}_{day}";
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[GiftingAssistant] GetCurrentDateKey failed: {ex.Message}");
+                Log?.LogDebug($"[GiftingAssistant] GetCurrentDateKey failed: {ex.Message}");
                 return "";
             }
         }
@@ -605,6 +568,28 @@ namespace GiftingAssistant
             _lastAutoSaveTime = Time.unscaledTime;
         }
 
+        private static object ResolveSingletonInstance(Type targetType)
+        {
+            if (targetType == null)
+                return null;
+
+            try
+            {
+                var singletonBaseType = AccessTools.TypeByName("Wish.SingletonBehaviour`1");
+                if (singletonBaseType != null)
+                {
+                    var genericType = singletonBaseType.MakeGenericType(targetType);
+                    return genericType.GetProperty("Instance")?.GetValue(null);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log?.LogDebug($"[GiftingAssistant] ResolveSingletonInstance failed: {ex.Message}");
+            }
+
+            return null;
+        }
+
         private static void OnLanguageChanged(string _)
         {
             _staticWindow?.RefreshLocalization();
@@ -618,23 +603,7 @@ namespace GiftingAssistant
             OvernightHookUtility.TryUnhookOvernightEvent(
                 ref _overnightHooked,
                 ref _overnightCallback,
-                type =>
-                {
-                    try
-                    {
-                        var singletonBaseType = AccessTools.TypeByName("Wish.SingletonBehaviour`1");
-                        if (singletonBaseType != null)
-                        {
-                            var genericType = singletonBaseType.MakeGenericType(type);
-                            return genericType.GetProperty("Instance")?.GetValue(null);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        System.Diagnostics.Debug.WriteLine($"[GiftingAssistant] TryUnhookOvernight resolver failed: {ex.Message}");
-                    }
-                    return null;
-                },
+                ResolveSingletonInstance,
                 msg => Log?.LogInfo(msg),
                 msg => Log?.LogWarning(msg));
             ModLocalization.Shutdown();
