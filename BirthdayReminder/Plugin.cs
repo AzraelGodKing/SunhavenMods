@@ -535,10 +535,7 @@ namespace BirthdayReminder
             }
         }
 
-        /// <summary>
-        /// Get singleton instance using reflection
-        /// </summary>
-        private static object GetSingletonInstance(Type targetType)
+        internal static object GetSingletonInstance(Type targetType)
         {
             try
             {

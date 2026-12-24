@@ -49,8 +49,6 @@ namespace GiftingAssistant.UI
         public GUIStyle Footer;
         public GUIStyle Button;
         public GUIStyle TextField;
-        public GUIStyle Tab;
-        public GUIStyle TabActive;
         public GUIStyle Row;
         public GUIStyle PriorityBadge;
         public GUIStyle Checkbox;
@@ -63,8 +61,6 @@ namespace GiftingAssistant.UI
         private Texture2D _buttonNormal;
         private Texture2D _buttonHover;
         private Texture2D _buttonActive;
-        private Texture2D _tabNormal;
-        private Texture2D _tabActive;
         private Texture2D _textFieldBg;
         private Texture2D _rowEven;
         private Texture2D _rowOdd;
@@ -99,8 +95,6 @@ namespace GiftingAssistant.UI
             _buttonNormal = MakeRoundedRect(8, 8, _parchmentDark, _borderDark, 2);
             _buttonHover = MakeRoundedRect(8, 8, _woodLight, _borderDark, 2);
             _buttonActive = MakeRoundedRect(8, 8, _goldPale, _goldRich, 2);
-            _tabNormal = MakeRoundedRect(8, 8, _parchmentDark, _borderDark, 1);
-            _tabActive = MakeRoundedRect(8, 8, _goldPale, _goldRich, 2);
             _textFieldBg = MakeSolid(new Color(1f, 1f, 1f, 0.9f));
             _rowEven = MakeSolid(new Color(_parchmentLight.r, _parchmentLight.g, _parchmentLight.b, 0.4f));
             _rowOdd = MakeSolid(new Color(_parchment.r, _parchment.g, _parchment.b, 0.4f));
@@ -191,24 +185,6 @@ namespace GiftingAssistant.UI
                 border = new RectOffset(SInt(2), SInt(2), SInt(2), SInt(2))
             };
 
-            Tab = new GUIStyle
-            {
-                fontSize = Font(10),
-                normal = { background = _tabNormal, textColor = _textDark },
-                hover = { background = _buttonHover, textColor = _textDark },
-                active = { background = _tabActive, textColor = _woodDark },
-                alignment = TextAnchor.MiddleCenter,
-                padding = new RectOffset(SInt(6), SInt(6), SInt(3), SInt(3)),
-                margin = new RectOffset(SInt(2), SInt(2), 0, 0),
-                border = new RectOffset(SInt(4), SInt(4), SInt(4), SInt(4))
-            };
-
-            TabActive = new GUIStyle(Tab)
-            {
-                normal = { background = _tabActive, textColor = _woodDark },
-                fontStyle = FontStyle.Bold
-            };
-
             Row = new GUIStyle
             {
                 padding = new RectOffset(SInt(8), SInt(8), SInt(6), SInt(6)),
@@ -250,8 +226,6 @@ namespace GiftingAssistant.UI
             DestroyTex(ref _buttonNormal);
             DestroyTex(ref _buttonHover);
             DestroyTex(ref _buttonActive);
-            DestroyTex(ref _tabNormal);
-            DestroyTex(ref _tabActive);
             DestroyTex(ref _textFieldBg);
             DestroyTex(ref _rowEven);
             DestroyTex(ref _rowOdd);

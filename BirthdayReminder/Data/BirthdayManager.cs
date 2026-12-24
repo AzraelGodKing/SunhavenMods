@@ -523,7 +523,7 @@ namespace BirthdayReminder.Data
                     return;
                 }
 
-                var npcManager = GetSingletonInstance(npcManagerType);
+                var npcManager = Plugin.GetSingletonInstance(npcManagerType);
                 if (npcManager == null)
                 {
                     Plugin.Log?.LogWarning("[DEBUG] NPCManager instance not found");
@@ -648,7 +648,7 @@ namespace BirthdayReminder.Data
                     int year = yearProp != null ? (int)yearProp.GetValue(null) : 1;
                     int day = monthDayProp != null ? (int)monthDayProp.GetValue(null) : 1;
 
-                    var dayCycleInstance = GetSingletonInstance(dayCycleType);
+                    var dayCycleInstance = Plugin.GetSingletonInstance(dayCycleType);
                     string season = "Spring";
                     if (dayCycleInstance != null)
                     {
@@ -675,33 +675,6 @@ namespace BirthdayReminder.Data
         }
 
         /// <summary>
-        /// Get singleton instance using reflection
-        /// </summary>
-        private object GetSingletonInstance(Type targetType)
-        {
-            try
-            {
-                // Try to find SingletonBehaviour<T> base class
-                var singletonBaseType = AccessTools.TypeByName("Wish.SingletonBehaviour`1");
-                if (singletonBaseType != null)
-                {
-                    var genericType = singletonBaseType.MakeGenericType(targetType);
-                    var instanceProp = AccessTools.Property(genericType, "Instance");
-                    return instanceProp?.GetValue(null);
-                }
-
-                // Alternative: look for static Instance property directly
-                var directInstanceProp = AccessTools.Property(targetType, "Instance");
-                return directInstanceProp?.GetValue(null);
-            }
-            catch (Exception ex)
-            {
-                Plugin.Log?.LogDebug($"[BirthdayManager] GetSingletonInstance: {ex.Message}");
-                return null;
-            }
-        }
-
-        /// <summary>
         /// Get the current character name
         /// </summary>
         private string GetCurrentCharacterName()
@@ -712,7 +685,7 @@ namespace BirthdayReminder.Data
                 if (gameSaveType == null)
                     return "Unknown";
 
-                var gameSave = GetSingletonInstance(gameSaveType);
+                var gameSave = Plugin.GetSingletonInstance(gameSaveType);
                 if (gameSave == null)
                     return "Unknown";
 
