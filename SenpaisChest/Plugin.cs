@@ -10,7 +10,6 @@ using SunhavenMods.Shared;
 using HarmonyLib;
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -74,7 +73,6 @@ namespace SenpaisChest
 
             try
             {
-                // Initialize config
                 _config = new SmartChestConfig();
                 _config.Initialize(ConfigFile);
                 _staticConfig = _config;
@@ -84,7 +82,6 @@ namespace SenpaisChest
                 _config.UIScale.SettingChanged += (_, _) => ApplyUiScale();
                 _config.ScaleWithResolution.SettingChanged += (_, _) => ApplyUiScale();
 
-                // Initialize manager and save system
                 _manager = new SmartChestManager();
                 _saveSystem = new SmartChestSaveSystem(_manager);
                 _staticManager = _manager;
@@ -98,19 +95,15 @@ namespace SenpaisChest
                 _ui.SetScale(_config.GetEffectiveUIScale());
                 _staticUI = _ui;
 
-                // Apply Harmony patches
                 _harmony = new Harmony(PluginInfo.PLUGIN_GUID);
                 LocalizationBootstrap.BindForceEnglish(ConfigFile);
                 LocalizationBootstrap.Init(PluginInfo.PLUGIN_GUID, _harmony, Log);
                 ApplyPatches();
 
-                // Initialize cross-mod integrations
                 InitializeIntegrations();
 
-                // Subscribe to scene loading
                 SceneManager.sceneLoaded += OnSceneLoaded;
 
-                // Check for updates
                 if (_config.CheckForUpdates.Value)
                 {
                     SunhavenMods.Shared.VersionChecker.CheckForUpdate(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_VERSION, Log,
@@ -412,24 +405,6 @@ namespace SenpaisChest
                 return;
 
             CurrentInteractingChest = __instance;
-
-            // Schedule adding "Senpai's Chest" button to the chest panel (we know a chest was just opened)
-            try
-            {
-                var chestType = __instance.GetType();
-                var uiField = chestType.GetField("ui", BindingFlags.NonPublic | BindingFlags.Instance);
-                if (uiField != null && uiField.GetValue(__instance) is GameObject chestUi && chestUi != null)
-                {
-                    _pendingChestPanel = chestUi;
-                    _pendingChest = __instance;
-                    _pendingChestButtonFrames = 3; // Wait 3 frames for UI to be fully initialized
-                    Log?.LogDebug($"[SenpaisChest] Scheduled embedded panel from Chest.Interact (will add in 3 frames) - UI active: {chestUi.activeInHierarchy}");
-                }
-            }
-            catch (Exception ex)
-            {
-                Log?.LogDebug($"[SenpaisChest] Could not schedule chest button: {ex.Message}");
-            }
         }
 
         private static bool OnInputGetKeyDown_Prefix(UnityEngine.KeyCode key, ref bool __result)
@@ -668,7 +643,7 @@ namespace SenpaisChest
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            bool isMenuScene = scene.name == "MainMenu" || scene.name == "Menu";
+            bool isMenuScene = SceneHelpers.IsMenuScene(scene.name);
 
             if (isMenuScene && !_wasInMenuScene)
             {
