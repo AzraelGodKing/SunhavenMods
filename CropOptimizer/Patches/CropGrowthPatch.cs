@@ -163,7 +163,6 @@ namespace CropOptimizer.Patches
                     return;
 
                 int id = unityObj.GetInstanceID();
-                CropInstanceRegistry.Register(unityObj);
                 float etaHours = TryResolveEtaHours(cropInstance, out bool etaResolved) ? Mathf.Max(0f, _resolvedEtaHoursCache) : 24f;
                 float qualityMultiplier = TryResolveQualityMultiplier(cropInstance, out bool qualityResolved) ? _resolvedQualityMultiplierCache : 1f;
                 CropShopValue projectedSell = TryResolveProjectedShopValue(cropInstance, qualityMultiplier, out bool sellResolved)
@@ -234,7 +233,6 @@ namespace CropOptimizer.Patches
                 return;
 
             int instanceId = unityObj.GetInstanceID();
-            CropInstanceRegistry.UnregisterById(instanceId);
             _forecast?.RemoveCropState(instanceId);
             CropSceneCache.Invalidate();
             CropHoverQuery.InvalidateHoverAssist();
@@ -1040,14 +1038,6 @@ namespace CropOptimizer.Patches
             {
                 return false;
             }
-        }
-
-        private static bool TryReadIntMember(object instance, MemberInfo member, out int value)
-        {
-            value = 0;
-            if (!TryReadMemberValue(instance, member, out object raw))
-                return false;
-            return TryConvertToInt(raw, out value);
         }
 
         private static bool TryConvertToInt(object raw, out int value)

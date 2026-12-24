@@ -11,15 +11,14 @@ using ReflectionProbe = SunhavenMods.Shared.ReflectionProbe;
 namespace CropOptimizer.UI
 {
     /// <summary>
-    /// Loads <c>Assets/tile_selection_sheet.png</c>: three 36×36 sprites in one row
-    /// (yellow corners, green corners, green full outline). A fourth frame (purple corners)
-    /// is generated from the yellow one at load time.
+    /// Loads <c>Assets/tile_selection_sheet.png</c>: yellow and green corner frames
+    /// (36×36). The sheet's third cell is unused. A mana-colored corners frame is
+    /// generated from the yellow one at load time.
     /// </summary>
     internal static class TileSelectionAssetLoader
     {
         public const int FrameYellowCorners = 0;
         public const int FrameGreenCorners = 1;
-        public const int FrameGreenOutline = 2;
         public const int FrameManaCorners = 3;
 
         private const string SheetFileName = "tile_selection_sheet.png";
@@ -80,7 +79,6 @@ namespace CropOptimizer.UI
                 _sprites = new Sprite[SpriteCount];
                 _sprites[FrameYellowCorners] = CreateSlicedSprite(FrameYellowCorners);
                 _sprites[FrameGreenCorners] = CreateSlicedSprite(FrameGreenCorners);
-                _sprites[FrameGreenOutline] = CreateSimpleSprite(FrameGreenOutline);
                 _sprites[FrameManaCorners] = CreateSlicedSprite(FrameManaCorners);
 
                 Plugin.Log?.LogInfo(
@@ -163,15 +161,6 @@ namespace CropOptimizer.UI
                 0,
                 SpriteMeshType.FullRect,
                 _sliceBorder);
-        }
-
-        private static Sprite CreateSimpleSprite(int index)
-        {
-            return Sprite.Create(
-                _sheetTexture,
-                BuildRect(index),
-                new Vector2(0.5f, 0.5f),
-                _pixelsPerUnit);
         }
 
         private static Rect BuildRect(int index)

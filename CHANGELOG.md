@@ -6,6 +6,9 @@ Notes for **players and release readers**. Per-mod blurbs and upstream metadata 
 
 ## Unreleased
 
+**Cleanup follow-up** — Crop Optimizer
+- **Cleanup:** Removed a leftover crop-instance list that was only written, unused HUD/tile helpers, and a dead character-load fallback. Nothing you use changes, and saves are untouched.
+
 **Haven's Mirror** — custom NPC portraits
 - **New:** Replace any NPC's dialogue portrait with your own image. Put images in `gallery/_npcs/<NpcName>/` using the same file names as your own portrait (`spring.png`, `summer.png`, ... `costume.png`), or drop a single `gallery/_npcs/<NpcName>.png` for every look. NPCs without images keep their original portrait. A folder is created for each NPC you talk to so you can see the exact name, and Ctrl+F8 reloads NPC images too. Turn it off with `ReplaceNpcPortraits` under `[NPCs]` in the config.
 - **New:** Give an NPC as many portraits as you like and switch between them at will. Each subfolder of an NPC's folder is another portrait (`gallery/_npcs/Lynn/Witch/`, `gallery/_npcs/Lynn/Anime/`). While talking to that NPC, press **Ctrl+F7** to switch to the next one, then the original portrait, then around again (hold Shift to go back). Your pick is remembered for each NPC between sessions in `gallery/_npcs/portrait-choices.txt`. Change the hotkey with `SwitchNpcPortraitKey` / `SwitchNpcPortraitModifier` under `[NPCs]`.

@@ -7,7 +7,7 @@ using UnityEngine.SceneManagement;
 
 namespace CropOptimizer.UI
 {
-    /// <summary>Shared crop scene scan with registry / forecast reconciliation.</summary>
+    /// <summary>Shared crop scene scan with forecast reconciliation.</summary>
     internal static class CropSceneCache
     {
         private static UnityEngine.Object[] _cachedCrops = System.Array.Empty<UnityEngine.Object>();
@@ -90,7 +90,6 @@ namespace CropOptimizer.UI
                 if (crop.gameObject.scene != activeScene)
                     continue;
 
-                CropInstanceRegistry.Register(crop);
                 liveIds.Add(crop.GetInstanceID());
                 presentCrops.Add(crop);
                 if (GameFarmCoords.TryGetCropFarmTile(crop, out Vector2Int farmTile) && !_cropsByFarmTile.ContainsKey(farmTile))
@@ -132,14 +131,10 @@ namespace CropOptimizer.UI
             if (liveIds == null || liveIds.Count == 0)
             {
                 if (discoveredCount == 0)
-                {
-                    CropInstanceRegistry.PruneExcept(liveIds);
                     Plugin.Instance?._forecast?.PruneExcept(liveIds);
-                }
                 return;
             }
 
-            CropInstanceRegistry.PruneExcept(liveIds);
             Plugin.Instance?._forecast?.PruneExcept(liveIds);
         }
     }

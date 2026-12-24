@@ -23,7 +23,6 @@ namespace CropOptimizer.UI
         private static FieldInfo _farmingDataField;
         private static FieldInfo _farmingTileMapField;
         private static FieldInfo _waterTileMapField;
-        private static FieldInfo _wateredTilesField;
         private static MethodInfo _worldToCellMethod;
         private static MethodInfo _waterWorldToCellMethod;
         private static MethodInfo _waterHasTileMethod;
@@ -47,7 +46,6 @@ namespace CropOptimizer.UI
                 _farmingDataField = _tileManagerType.GetField("farmingData", instanceFlags);
                 _farmingTileMapField = _tileManagerType.GetField("farmingTileMap", instanceFlags);
                 _waterTileMapField = _tileManagerType.GetField("waterTileMap", instanceFlags);
-                _wateredTilesField = _tileManagerType.GetField("wateredTiles", instanceFlags);
             }
             catch (Exception __ex) { ReflectionProbe.LogOnce("CropOptimizer/UI/CropTileReflection.cs:60", __ex, Plugin.Log); }
         }
@@ -264,8 +262,6 @@ namespace CropOptimizer.UI
             new Vector2Int(-1, -1), new Vector2Int(-1, 1),
             new Vector2Int( 1, -1), new Vector2Int( 1, 1),
         };
-
-        private static int NextOffset(int current) => current == -1 ? 0 : current == 0 ? 1 : 2;
 
         private static string ProbeTile(object tm, Vector2Int tile)
         {
