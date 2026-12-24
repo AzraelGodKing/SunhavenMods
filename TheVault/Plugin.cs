@@ -173,10 +173,8 @@ namespace TheVault
                 // Patch GameSave class for character loading detection
                 PatchGameSave();
 
-                // Subscribe to scene loading as a backup trigger for vault loading
-                // This is more reliable than patching game-specific methods that may not exist
+                // Fallback if HomeMenu / TitleScreen.Start miss a return-to-menu scene load.
                 SceneManager.sceneLoaded += OnSceneLoaded;
-                Log.LogInfo("Subscribed to SceneManager.sceneLoaded for vault loading");
 
                 // Check for updates
                 if (_checkForUpdates.Value)
@@ -434,7 +432,7 @@ namespace TheVault
                 "Display",
                 "ScaleWithResolution",
                 true,
-                "When true, WindowScale is multiplied by Screen.height/1080 so 1440p/ultrawide/4K stays readable without huge manual scale values (AZR-359)."
+                "When true, WindowScale is multiplied by Screen.height/1080 so 1440p/ultrawide/4K stays readable without huge manual scale values."
             );
 
             _autoDeckLayout = ConfigFile.Bind(
@@ -455,7 +453,7 @@ namespace TheVault
                 "Display",
                 "AutoHighResLayout",
                 true,
-                "Once on high-res / ultrawide (height ≥1440 or width ≥2560), bump WindowScale to at least 1.5 if still near default (AZR-359)."
+                "Once on high-res / ultrawide (height ≥1440 or width ≥2560), bump WindowScale to at least 1.5 if still near default."
             );
 
             _highResLayoutApplied = ConfigFile.Bind(
@@ -956,15 +954,14 @@ namespace TheVault
                 // Patch inventory AddItem for auto-deposit (GetAmount/HasEnough/RemoveItem too)
                 PatchItemPickup();
 
-                // Block inventory clicks that pass through the IMGUI vault window (AZR-438).
+                // Block inventory clicks that pass through the IMGUI vault window.
                 VaultPointerGuard.Apply(_harmony);
 
-                // Log results
                 var patchedMethods = _harmony.GetPatchedMethods();
                 int count = 0;
                 foreach (var method in patchedMethods)
                 {
-                    Log.LogInfo($"Patched: {method.DeclaringType?.Name}.{method.Name}");
+                    Log.LogDebug($"Patched: {method.DeclaringType?.Name}.{method.Name}");
                     count++;
                 }
                 Log.LogInfo($"Total methods patched: {count}");
@@ -1258,8 +1255,7 @@ namespace TheVault
         private void OnDisable()
         {
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
-            string sceneLower = sceneName.ToLowerInvariant();
-            bool expectedTeardown = !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
+            bool expectedTeardown = !Application.isPlaying || SceneHelpers.IsMenuScene(sceneName);
             if (expectedTeardown)
             {
                 Log.LogInfo($"[Lifecycle] Plugin OnDisable during expected teardown (scene: {sceneName})");
@@ -1281,8 +1277,7 @@ namespace TheVault
                 ConfigFile.SettingChanged -= OnAnyConfigSettingChanged;
 
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
-            string sceneLower = sceneName.ToLowerInvariant();
-            bool expectedTeardown = _applicationQuitting || !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
+            bool expectedTeardown = _applicationQuitting || !Application.isPlaying || SceneHelpers.IsMenuScene(sceneName);
             if (expectedTeardown)
             {
                 Log.LogInfo($"[Lifecycle] Plugin OnDestroy during expected teardown (scene: {sceneName})");
@@ -1297,7 +1292,7 @@ namespace TheVault
 
             // Leave patches applied. UnpatchSelf here dropped LoadCharacter and InitializeAsOwner hooks when this
             // component was destroyed during scene cleanup, so The Vault stayed dead until
-            // restart. Same rule as Birthday Reminder (AZR-437) and Gifting Assistant.
+            // restart. Same rule as Birthday Reminder and Gifting Assistant.
 
             _saveSystem?.ForceSave();
         }
@@ -1382,7 +1377,7 @@ namespace TheVault
             _staticSaveSystem != null && _staticSaveSystem.LoadFailedNoRecoverableData;
 
         /// <summary>
-        /// Player explicitly abandons the on-disk backup and allows the empty in-memory vault to save (AZR-238).
+        /// Player explicitly abandons the on-disk backup and allows the empty in-memory vault to save.
         /// </summary>
         public static void ConfirmStartFreshVault()
         {

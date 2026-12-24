@@ -15,15 +15,8 @@ namespace TheVault
     /// </summary>
     public class PersistentUpdateRunner : MonoBehaviour
     {
-        private string _lastKnownScene = "";
-        private bool _wasInMenuScene = true;
-        private float _sceneCheckTimer = 0f;
-        private float _heartbeatTimer = 0f;
         private float _characterSyncTimer = 0f;
-        private int _heartbeatCount = 0;
 
-        private const float SCENE_CHECK_INTERVAL = 0.5f;
-        private const float HEARTBEAT_INTERVAL = 30f;
         private const float CHARACTER_SYNC_INTERVAL = 0.75f;
 
         private void Awake()
@@ -39,24 +32,6 @@ namespace TheVault
 
             // Deck layout needs a valid Screen size; Awake may run before that.
             Plugin.TryApplyDeckLayoutDefaults();
-
-            // Poll for menu scene changes
-            _sceneCheckTimer += Time.deltaTime;
-            if (_sceneCheckTimer >= SCENE_CHECK_INTERVAL)
-            {
-                _sceneCheckTimer = 0f;
-                CheckForMenuSceneChange();
-            }
-
-            // Heartbeat (debug — long sessions should not spam Info)
-            _heartbeatTimer += Time.deltaTime;
-            if (_heartbeatTimer >= HEARTBEAT_INTERVAL)
-            {
-                _heartbeatTimer = 0f;
-                _heartbeatCount++;
-                Plugin.Log?.LogDebug(
-                    $"[PersistentRunner Heartbeat #{_heartbeatCount}] Scene: {_lastKnownScene}, VaultLoaded: {PlayerPatches.IsVaultLoaded}, Character: {PlayerPatches.LoadedCharacterName ?? "none"}");
-            }
 
             // Handle hotkey detection for Vault UI (since VaultUI might be destroyed)
             CheckHotkeys();
@@ -127,41 +102,10 @@ namespace TheVault
             }
         }
 
-        private void CheckForMenuSceneChange()
-        {
-            try
-            {
-                var activeScene = SceneManager.GetActiveScene();
-                string sceneName = activeScene.name;
-
-                if (sceneName != _lastKnownScene)
-                {
-                    Plugin.Log?.LogDebug($"[PersistentRunner] Scene changed: '{_lastKnownScene}' -> '{sceneName}'");
-                    _lastKnownScene = sceneName;
-
-                    string sceneLower = sceneName.ToLowerInvariant();
-                    bool isMenuScene = sceneLower.Contains("menu") || sceneLower.Contains("title");
-
-                    if (isMenuScene && !_wasInMenuScene)
-                    {
-                        Plugin.Log?.LogDebug($"[PersistentRunner] Menu scene detected: {sceneName}");
-                        PlayerPatches.SaveAndReset();
-                    }
-
-                    _wasInMenuScene = isMenuScene;
-                }
-            }
-            catch (Exception ex)
-            {
-                Plugin.Log?.LogError($"[PersistentRunner] Error: {ex.Message}");
-            }
-        }
-
         private void OnDestroy()
         {
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
-            string sceneLower = sceneName.ToLowerInvariant();
-            bool expectedTeardown = !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
+            bool expectedTeardown = !Application.isPlaying || SceneHelpers.IsMenuScene(sceneName);
             if (expectedTeardown)
             {
                 Plugin.Log?.LogDebug("[PersistentRunner] OnDestroy during app quit/menu unload (expected).");

@@ -1,3 +1,4 @@
+using SunhavenMods.Shared;
 using TheVault.Modding;
 using UnityEngine.SceneManagement;
 
@@ -19,9 +20,8 @@ namespace TheVault
         }
 
         /// <summary>
-        /// Called when a new scene is loaded.
-        /// We only care about detecting menu scenes to reset vault state.
-        /// Actual vault loading is handled by OnPlayerInitialized.
+        /// Fallback if Harmony <c>HomeMenu</c> / <c>TitleScreen.Start</c> miss a return-to-menu scene load.
+        /// Vault loading stays on <c>OnPlayerInitialized</c>.
         /// </summary>
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
@@ -29,12 +29,11 @@ namespace TheVault
             {
                 Log.LogDebug($"[SceneChange] Scene loaded: '{scene.name}' (mode: {mode})");
 
-                string sceneLower = scene.name.ToLowerInvariant();
-                bool isMenuScene = sceneLower.Contains("menu") || sceneLower.Contains("title");
+                bool isMenuScene = SceneHelpers.IsMenuScene(scene.name);
 
                 if (isMenuScene && !_wasInMenuScene)
                 {
-                    Log.LogInfo($"Menu scene detected: {scene.name}");
+                    Log.LogDebug($"Menu scene detected (sceneLoaded fallback): {scene.name}");
                     Patches.PlayerPatches.SaveAndReset();
                 }
                 _wasInMenuScene = isMenuScene;
