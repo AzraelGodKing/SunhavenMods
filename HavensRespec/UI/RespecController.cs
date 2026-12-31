@@ -106,8 +106,6 @@ namespace HavensRespec.UI
             PerformUndo(skills, profession);
         }
 
-        public bool HasUndo(ProfessionType profession) => _resetService.HasUndo(profession);
-
         /// <summary>
         /// Resolve which profession panel is currently open from the cached Skills instance.
         /// </summary>
