@@ -55,8 +55,6 @@ namespace SunhavenTodo.Data
             OnTodosChanged?.Invoke();
         }
 
-        public TodoItem GetTodo(string id) => GetTodoById(id);
-
         public void UpdateTodo(TodoItem item)
         {
             if (_todoData == null) return;

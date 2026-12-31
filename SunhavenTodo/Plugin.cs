@@ -79,6 +79,7 @@ namespace SunhavenTodo
         {
             Instance = this;
             Log = Logger;
+            TodoJson.Warn = msg => Log?.LogWarning(msg);
             ConfigFile = ConfigFileHelper.CreateNamedConfig(
                 PluginInfo.PLUGIN_GUID,
                 "SunhavenTodo.cfg",
@@ -267,7 +268,7 @@ namespace SunhavenTodo
 
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
-            bool isMenuScene = IsMenuScene(scene.name);
+            bool isMenuScene = SceneHelpers.IsMenuScene(scene.name);
 
             if (isMenuScene)
             {
@@ -288,7 +289,7 @@ namespace SunhavenTodo
                         }
                         catch (Exception ex)
                         {
-                            System.Diagnostics.Debug.WriteLine($"[SunhavenTodo] TryUnhookOvernight resolver failed: {ex.Message}");
+                            Log?.LogDebug($"[SunhavenTodo] TryUnhookOvernight resolver failed: {ex.Message}");
                         }
                         return null;
                     },
@@ -436,7 +437,7 @@ namespace SunhavenTodo
                     }
                     catch (Exception ex)
                     {
-                        System.Diagnostics.Debug.WriteLine($"[SunhavenTodo] TryHookOvernight instance resolver failed: {ex.Message}");
+                        Log?.LogDebug($"[SunhavenTodo] TryHookOvernight instance resolver failed: {ex.Message}");
                     }
                     return null;
                 },
@@ -476,7 +477,7 @@ namespace SunhavenTodo
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[SunhavenTodo] OnNewDay recurring reset check failed: {ex.Message}");
+                Log?.LogWarning($"[SunhavenTodo] OnNewDay recurring reset check failed: {ex.Message}");
             }
 
             SaveData();
@@ -521,9 +522,6 @@ namespace SunhavenTodo
             _lastAutoSaveTime = Time.unscaledTime;
         }
 
-        private static bool IsMenuScene(string sceneName) =>
-            sceneName == "MainMenu" || sceneName == "Bootstrap" || sceneName == "Menu";
-
         private void OnDestroy()
         {
             SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -532,8 +530,7 @@ namespace SunhavenTodo
             ModLocalization.Shutdown();
 
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
-            string sceneLower = sceneName.ToLowerInvariant();
-            bool expectedTeardown = _applicationQuitting || !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
+            bool expectedTeardown = _applicationQuitting || !Application.isPlaying || SceneHelpers.IsMenuScene(sceneName);
             if (expectedTeardown)
                 Log.LogDebug($"Plugin OnDestroy during expected teardown (scene: {sceneName})");
             else
@@ -587,8 +584,7 @@ namespace SunhavenTodo
         private void OnDestroy()
         {
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
-            string sceneLower = sceneName.ToLowerInvariant();
-            bool expectedTeardown = !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
+            bool expectedTeardown = !Application.isPlaying || SceneHelpers.IsMenuScene(sceneName);
             if (expectedTeardown)
             {
                 Plugin.Log?.LogDebug("[PersistentRunner] OnDestroy during app quit/menu unload (expected).");
