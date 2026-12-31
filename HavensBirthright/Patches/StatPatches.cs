@@ -65,7 +65,8 @@ namespace HavensBirthright.Patches
 
             try
             {
-                // Must match FasterRaces.Plugin.IsSpeedBonusActive (enabled + positive global bonus only).
+                // Must match FasterRaces.Plugin.IsSpeedBonusActive: enabled and a positive effective
+                // bonus (current-race override, else global; if race unknown, any configured override).
                 // Do not fall back to EnableMod alone — that mis-detects "active" at 0% and strips HB move speed.
                 var activeProperty = pluginType.GetProperty("IsSpeedBonusActive", BindingFlags.Public | BindingFlags.Static);
                 if (activeProperty != null && activeProperty.PropertyType == typeof(bool))

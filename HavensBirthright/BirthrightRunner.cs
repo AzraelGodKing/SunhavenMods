@@ -509,7 +509,6 @@ namespace HavensBirthright
                 if (cropComponent == null)
                     continue;
 
-                // Check distance
                 float distance = Vector2.Distance(
                     new Vector2(playerPos.x, playerPos.y),
                     new Vector2(cropComponent.transform.position.x, cropComponent.transform.position.y)

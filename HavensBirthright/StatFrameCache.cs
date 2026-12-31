@@ -80,7 +80,7 @@ namespace HavensBirthright
                         if (season == null)
                             season = ReflectionHelper.GetInstanceValue(dayCycleInstance, "CurrentSeason");
 
-                        // Season only changes a few times per in-game year; skip ToString + IndexOf when unchanged (AZR-729).
+                        // Season only changes a few times per in-game year; skip ToString + IndexOf when unchanged.
                         if (season == null || !season.Equals(_lastSeasonValue))
                         {
                             _lastSeasonValue = season;

@@ -25,11 +25,6 @@ namespace HavensBirthright.Patches
             RaceDetectionService.ResetRaceDetection();
         }
 
-        public static void RetryRaceDetection()
-        {
-            RaceDetectionService.RetryRaceDetection();
-        }
-
         public static void OnGameSaveLoadCharacter(int characterNumber)
         {
             try
