@@ -4,6 +4,10 @@ Internal engineering log: **CI**, **release automation**, **scripts**, **docs in
 
 ---
 
+## 2026-12-31
+
+- **SceneHelpers adoption in SMUT and Trinket Fortune (no version bump):** Replaced hand-rolled `Contains("menu")` / `Contains("title")` / `Contains("mainmenu")` in Museum Utility Tracker `OnSceneLoaded` / `OnDestroy` / `PersistentRunner.OnDestroy` and Trinket Fortune `OnDestroy` with `SceneHelpers.IsMenuScene`. Linked `SharedUtilities/SceneHelpers.cs` in both csprojs. SMUT menu-transition log is `LogDebug` (`MOD_LIFECYCLE_AND_LOGGING_CONTRACT` §3). Stripped the AZR-437 tag from Trinket Fortune's UnpatchSelf note; kept the invariant. Did not add VersionChecker. Did not edit SharedUtilities (#220). Did not rewrite `PersistentRunner` onto `PersistentRunnerBase`. No `SharedCodeRevision` bump (link only).
+
 ## 2026-12-10
 
 - **SharedUtilities unused-API cleanup (no version bump):** Repo-wide grep of C#, tests, strings, Harmony, XML, and reflection before each delete. Deleted unused `ReflectionProbe.Try(Action)` / `Try(Func<T>)` (`LogOnce` stays). Deleted public `VaultCryptography.TryLegacyDecryption` (load path is private `TryLegacyKeyStrings`). Deleted `ModHealthReport.AppendDiagnosticDump` (dashboard dump is `MergedModHealthRow.AppendDiagnosticDump`). Deleted `ModDiagnostics.GetReport` (aggregator reads `ReportsByPluginGuid` via reflection). Deleted unread `ModLocalization.ForceEnglish` getter (`SetForceEnglish` / config `ForceEnglish` stay). Deleted `PersistentRunnerBase.HeartbeatInterval` and its heartbeat logging (never overridden; README example dropped). Rewrote `SharedUtilities/README.txt` FILES list to a pointer at `*.cs` + `SharedUtilities.Baseline.props`. Dropped `IconCache.IsIconLoaded(string)` — The Vault HUD/UI call it with currency ids. Left `SuitePluginGuids.HavensMirror` and `GiftingAssistant/` alone (#203 / #204). `SharedCodeRevision.Value` `2026.11.12` → `2026.12.10`.

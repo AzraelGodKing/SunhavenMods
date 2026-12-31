@@ -51,8 +51,7 @@ namespace TrinketFortune
         private void OnDestroy()
         {
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
-            string sceneLower = sceneName.ToLowerInvariant();
-            bool expectedTeardown = _applicationQuitting || !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
+            bool expectedTeardown = _applicationQuitting || !Application.isPlaying || SceneHelpers.IsMenuScene(sceneName);
             if (expectedTeardown)
                 Log?.LogDebug($"[Lifecycle] Plugin OnDestroy during expected teardown (scene: {sceneName})");
             else
@@ -60,7 +59,7 @@ namespace TrinketFortune
 
             // Leave patches applied. UnpatchSelf here dropped fishing loot hooks when this
             // component was destroyed during scene cleanup, so Trinket Fortune stayed dead until
-            // restart. Same rule as Birthday Reminder (AZR-437), The Vault, and Gifting Assistant.
+            // restart. Same rule as Birthday Reminder, The Vault, and Gifting Assistant.
         }
 
         /// <summary>
