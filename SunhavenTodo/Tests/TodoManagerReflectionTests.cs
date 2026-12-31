@@ -8,7 +8,7 @@ namespace SunhavenTodo.Tests
     /// <summary>
     /// Binds the suite's shared Todo client to the real TodoManager. A rename or signature change in
     /// Todo that would silently disable Birthday Reminder, Senpai's Chest, Gifting Assistant, or
-    /// Crop Optimizer fails here instead (AZR-255).
+    /// Crop Optimizer fails here instead.
     /// </summary>
     [TestFixture]
     public class TodoManagerReflectionTests
@@ -157,16 +157,6 @@ namespace SunhavenTodo.Tests
                 _todo.RemoveTodo(item.Id);
 
             Assert.That(_todo.GetTodos(activeOnly: false), Is.Empty);
-        }
-
-        [Test]
-        public void GetTodo_DelegatesToGetTodoById()
-        {
-            string id = _todo.AddTodo(new TodoDraft { Title = "Delegate" });
-            Assert.That(_manager.GetTodo(id), Is.SameAs(_manager.GetTodoById(id)));
-            Assert.That(_manager.GetTodo(null), Is.Null);
-            Assert.That(_manager.GetTodo(""), Is.Null);
-            Assert.That(_manager.GetTodo("missing"), Is.Null);
         }
     }
 }

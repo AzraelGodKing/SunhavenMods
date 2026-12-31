@@ -8,6 +8,9 @@ namespace SunhavenTodo.Data
 {
     internal static class TodoJson
     {
+        // Production wires this to Plugin.Log?.LogWarning; tests leave it null (no BepInEx).
+        internal static Action<string> Warn { get; set; }
+
         internal static string Serialize(TodoListData data)
         {
             var sb = new StringBuilder();
@@ -82,7 +85,7 @@ namespace SunhavenTodo.Data
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"[TodoJson] Deserialize failed: {ex}");
+                Warn?.Invoke($"[TodoJson] Deserialize failed: {ex}");
                 return null;
             }
         }

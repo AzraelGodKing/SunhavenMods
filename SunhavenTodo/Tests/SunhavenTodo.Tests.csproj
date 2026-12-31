@@ -15,7 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Pure data + JSON + save store — no BepInEx/Unity (AZR-247 ubuntu CI) -->
+    <!-- Pure data + JSON + save store — no BepInEx/Unity (ubuntu CI) -->
     <Compile Include="..\Data\TodoData.cs" Link="Data\TodoData.cs" />
     <Compile Include="..\Data\TodoJson.cs" Link="Data\TodoJson.cs" />
     <Compile Include="..\Data\TodoManager.cs" Link="Data\TodoManager.cs" />

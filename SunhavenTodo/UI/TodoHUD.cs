@@ -49,7 +49,7 @@ namespace SunhavenTodo.UI
         private float _lastUpdateTime;
         private const float UPDATE_INTERVAL = 1f;
 
-        // Per-row layout cache (AZR-734): CalcHeight on word-wrapped text ran for every row twice per
+        // Per-row layout cache: CalcHeight on word-wrapped text ran for every row twice per
         // OnGUI event. Rebuilt only when the item list, scale, language or styles change.
         private readonly List<string> _rowTitles = new List<string>();
         private readonly List<float> _rowTitleHeights = new List<float>();
