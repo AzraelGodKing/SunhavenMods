@@ -2,7 +2,7 @@
   "slug": "gifting-assistant",
   "name": "Gifting Assistant",
   "game": "sun-haven",
-  "description": "Initial release: per-character gift roster, loved/liked suggestions with icons, preferred gifts, heart bars, gifted-today tracking, priority sort, Ctrl+G UI, 16 languages. Optional Birthday Reminder, Sun Haven Todo, and Haven's Almanac.",
+  "description": "Daily gift routine planner: per-character NPC roster, loved/liked suggestions with icons, fog of war, preferred gifts, heart bars, gifted-today tracking, priority sort, Ctrl+G UI, 16 languages. Optional Birthday Reminder, Sun Haven Todo, and Haven's Almanac.",
   "version": "1.1.4",
   "screenshots": [],
   "download": {

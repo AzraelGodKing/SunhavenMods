@@ -312,13 +312,11 @@ namespace SunHavenMuseumUtilityTracker
         {
             Logger.LogDebug($"[SceneChange] Scene loaded: '{scene.name}'");
 
-            string sceneName = scene.name.ToLowerInvariant();
-            bool isMenuScene = sceneName.Contains("menu") || sceneName.Contains("title") || sceneName.Contains("mainmenu");
-            if (isMenuScene)
+            if (SceneHelpers.IsMenuScene(scene.name))
             {
                 if (!_wasInMenuScene)
                 {
-                    Logger.LogInfo($"Menu scene transition detected: {scene.name}");
+                    Logger.LogDebug($"Menu scene transition detected: {scene.name}");
                     PlayerPatches.SaveAndReset();
                 }
                 _wasInMenuScene = true;
@@ -340,8 +338,7 @@ namespace SunHavenMuseumUtilityTracker
             SceneManager.sceneLoaded -= OnSceneLoaded;
 
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
-            string sceneLower = sceneName.ToLowerInvariant();
-            bool expectedTeardown = _applicationQuitting || !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
+            bool expectedTeardown = _applicationQuitting || !Application.isPlaying || SceneHelpers.IsMenuScene(sceneName);
             if (expectedTeardown)
                 Logger.LogDebug($"Plugin OnDestroy during expected teardown (scene: {sceneName})");
             else
@@ -450,8 +447,7 @@ namespace SunHavenMuseumUtilityTracker
         private void OnDestroy()
         {
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
-            string sceneLower = sceneName.ToLowerInvariant();
-            bool expectedTeardown = !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
+            bool expectedTeardown = !Application.isPlaying || SceneHelpers.IsMenuScene(sceneName);
             if (expectedTeardown)
             {
                 Plugin.Log?.LogDebug("[PersistentRunner] OnDestroy during app quit/menu unload (expected).");

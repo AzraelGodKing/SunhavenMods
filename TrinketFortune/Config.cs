@@ -5,6 +5,7 @@ namespace TrinketFortune
     public static class Config
     {
         public static ConfigEntry<bool> Enabled;
+        public static ConfigEntry<bool> CheckForUpdates;
         public static ConfigEntry<float> MuseumProgressBonusPercent;
         public static ConfigEntry<float> MinimumMuseumProgress;
         public static ConfigEntry<float> MaxBonusChancePercent;
@@ -16,6 +17,12 @@ namespace TrinketFortune
                 "Enabled",
                 true,
                 "Enable Trinket Fortune. When enabled, odds of unowned fishing trinkets increase as you complete the aquarium.");
+
+            CheckForUpdates = config.Bind(
+                "Updates",
+                "CheckForUpdates",
+                true,
+                "Check for mod updates on startup");
 
             MuseumProgressBonusPercent = config.Bind(
                 "General",

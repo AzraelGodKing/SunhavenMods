@@ -131,10 +131,7 @@ namespace SunhavenMods.Shared
         protected virtual void OnDestroy()
         {
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
-            string sceneLower = sceneName.ToLowerInvariant();
-            bool expectedTeardown = !Application.isPlaying ||
-                                    sceneLower.Contains("menu") ||
-                                    sceneLower.Contains("title");
+            bool expectedTeardown = !Application.isPlaying || SceneHelpers.IsMenuScene(sceneName);
 
             if (expectedTeardown)
             {

@@ -17,6 +17,7 @@ namespace FasterRaces
     {
         public static ManualLogSource Log { get; private set; }
         internal static ConfigEntry<bool> EnableMod;
+        internal static ConfigEntry<bool> CheckForUpdates;
         internal static ConfigEntry<float> SpeedBonusPercent;
         private const float MinSpeedBonusPercent = 0f;
         private const float MaxSpeedBonusPercent = 300f;
@@ -44,6 +45,12 @@ namespace FasterRaces
             ConfigFileHelper.ReplacePluginConfig(this, configFile, Log.LogWarning);
             EnableMod = configFile.Bind("General", "Enabled", true,
                 "Enable Faster Races movement speed bonus. When enabled, Haven's Birthright will not apply its own movement speed bonuses to avoid double speed.");
+
+            CheckForUpdates = configFile.Bind(
+                "Updates",
+                "CheckForUpdates",
+                true,
+                "Check for mod updates on startup");
 
             SpeedBonusPercent = configFile.Bind(
                 "General",
@@ -84,6 +91,12 @@ namespace FasterRaces
                     Log.LogWarning("[Reflect] Player.GetStat(StatType) not found - speed bonus inactive. Check game version.");
                 if (postfix == null)
                     Log.LogWarning("[Reflect] SpeedPatch.Postfix not found - internal error.");
+            }
+
+            if (CheckForUpdates.Value)
+            {
+                VersionChecker.CheckForUpdate(PluginInfo.PLUGIN_GUID, PluginInfo.PLUGIN_VERSION, Log,
+                    result => result.NotifyUpdateAvailable(Log));
             }
 
             Log.LogInfo($"{PluginInfo.PLUGIN_NAME} v{PluginInfo.PLUGIN_VERSION} loaded. Global speed bonus: {SpeedBonusPercent.Value}%");
