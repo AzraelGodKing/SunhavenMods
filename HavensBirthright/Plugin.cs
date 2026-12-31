@@ -305,7 +305,7 @@ namespace HavensBirthright
 
             // Leave patches applied. UnpatchSelf here dropped player, LoadCharacter, and stat hooks when this
             // component was destroyed during scene cleanup, so Haven's Birthright stayed dead until
-            // restart. Same rule as Birthday Reminder (AZR-437), The Vault, and Gifting Assistant.
+            // restart. Same rule as Birthday Reminder, The Vault, and Gifting Assistant.
         }
 
         /// <summary>
