@@ -304,8 +304,7 @@ namespace HavensBirthright
                 Log?.LogWarning($"[Lifecycle] Plugin OnDestroy outside expected teardown (scene: {sceneName})");
 
             // Leave patches applied. UnpatchSelf here dropped player, LoadCharacter, and stat hooks when this
-            // component was destroyed during scene cleanup, so Haven's Birthright stayed dead until
-            // restart. Same rule as Birthday Reminder (AZR-437), The Vault, and Gifting Assistant.
+            // component was destroyed during scene cleanup, so Haven's Birthright stayed dead until restart.
         }
 
         /// <summary>
