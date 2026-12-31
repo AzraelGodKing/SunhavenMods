@@ -1,7 +1,5 @@
 using System;
-using System.Reflection;
 using BepInEx.Logging;
-using HarmonyLib;
 using HavensRespec.Config;
 using SunhavenMods.Shared;
 using Wish;
@@ -10,8 +8,7 @@ namespace HavensRespec.Services
 {
     /// <summary>
     /// Resolves the cost of a reset and (optionally) deducts it from the player's wallet.
-    /// Everything is best-effort reflection against the game's <c>Player</c> / <c>GameSave</c>
-    /// singletons so the mod still loads cleanly if a future Sun Haven patch renames anything.
+    /// Uses typed <c>Player</c> / <c>GameSave</c> members (compile-time Wish references).
     /// If a cost cannot be verified or deducted the service refuses the operation — the fallback
     /// is to let the user keep their points, not to silently grant a free reset.
     /// </summary>
@@ -19,12 +16,6 @@ namespace HavensRespec.Services
     {
         private readonly ManualLogSource _log;
         private readonly RespecConfig _config;
-
-        private static MethodInfo _addMoneyMethod;
-        private static MethodInfo _addTicketsMethod;
-        private static PropertyInfo _gameSaveCoinsProp;
-        private static PropertyInfo _gameSaveTicketsProp;
-        private static bool _reflectionInitialized;
 
         public CostService(ManualLogSource log, RespecConfig config)
         {
@@ -74,7 +65,7 @@ namespace HavensRespec.Services
 
         /// <summary>
         /// Deducts the cost. Returns true on success (or when cost is zero). Best-effort:
-        /// if the underlying API cannot be resolved the method refuses (returns false) so the
+        /// if the underlying API throws the method refuses (returns false) so the
         /// caller aborts the reset.
         /// </summary>
         public bool TryDeduct(int pointsRefunded)
@@ -82,8 +73,6 @@ namespace HavensRespec.Services
             int cost = CalculateCost(pointsRefunded);
             if (cost <= 0)
                 return true;
-
-            EnsureReflection();
 
             try
             {
@@ -97,14 +86,10 @@ namespace HavensRespec.Services
                 switch (_config.CostMode.Value)
                 {
                     case RespecCostMode.Gold:
-                        if (_addMoneyMethod == null)
-                            return false;
-                        _addMoneyMethod.Invoke(player, new object[] { -cost, true, false, true });
+                        player.AddMoney(-cost, true, false, true);
                         return true;
                     case RespecCostMode.Gems:
-                        if (_addTicketsMethod == null)
-                            return false;
-                        _addTicketsMethod.Invoke(player, new object[] { -cost });
+                        player.AddTickets(-cost);
                         return true;
                     default:
                         return true;
@@ -119,14 +104,12 @@ namespace HavensRespec.Services
 
         /// <summary>
         /// Refunds a previously charged reset cost (used by Undo). Returns true on success (or if
-        /// amount is zero). Fails closed if the underlying game API is unavailable.
+        /// amount is zero). Fails closed if the underlying game API throws.
         /// </summary>
         public bool TryRefund(int amount, RespecCostMode mode)
         {
             if (amount <= 0 || mode == RespecCostMode.None)
                 return true;
-
-            EnsureReflection();
 
             try
             {
@@ -140,14 +123,10 @@ namespace HavensRespec.Services
                 switch (mode)
                 {
                     case RespecCostMode.Gold:
-                        if (_addMoneyMethod == null)
-                            return false;
-                        _addMoneyMethod.Invoke(player, new object[] { amount, true, false, true });
+                        player.AddMoney(amount, true, false, true);
                         return true;
                     case RespecCostMode.Gems:
-                        if (_addTicketsMethod == null)
-                            return false;
-                        _addTicketsMethod.Invoke(player, new object[] { amount });
+                        player.AddTickets(amount);
                         return true;
                     default:
                         return true;
@@ -162,20 +141,14 @@ namespace HavensRespec.Services
 
         private int ReadBalance()
         {
-            EnsureReflection();
-
             try
             {
                 switch (_config.CostMode.Value)
                 {
                     case RespecCostMode.Gold:
-                        if (_gameSaveCoinsProp != null)
-                            return Convert.ToInt32(_gameSaveCoinsProp.GetValue(null));
-                        break;
+                        return Convert.ToInt32(GameSave.Coins);
                     case RespecCostMode.Gems:
-                        if (_gameSaveTicketsProp != null)
-                            return Convert.ToInt32(_gameSaveTicketsProp.GetValue(null));
-                        break;
+                        return Convert.ToInt32(GameSave.Tickets);
                 }
             }
             catch (Exception ex)
@@ -183,24 +156,6 @@ namespace HavensRespec.Services
                 _log?.LogDebug($"[Respec] ReadBalance swallowed: {ex.Message}");
             }
             return -1; // fail closed if balance cannot be resolved
-        }
-
-        private static void EnsureReflection()
-        {
-            if (_reflectionInitialized)
-                return;
-
-            // Player.AddMoney(int amount, bool playAudio = true, bool showNotification = false, bool spawnText = true)
-            _addMoneyMethod = AccessTools.Method(typeof(Player), "AddMoney", new[] { typeof(int), typeof(bool), typeof(bool), typeof(bool) });
-
-            // Player.AddTickets(int amount)
-            _addTicketsMethod = AccessTools.Method(typeof(Player), "AddTickets", new[] { typeof(int) });
-
-            // GameSave.Coins / GameSave.Tickets static properties
-            _gameSaveCoinsProp = typeof(GameSave).GetProperty("Coins", BindingFlags.Public | BindingFlags.Static);
-            _gameSaveTicketsProp = typeof(GameSave).GetProperty("Tickets", BindingFlags.Public | BindingFlags.Static);
-
-            _reflectionInitialized = true;
         }
     }
 }

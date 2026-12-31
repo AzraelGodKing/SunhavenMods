@@ -95,8 +95,7 @@ namespace HavensRespec
             SceneManager.sceneLoaded -= OnSceneLoaded;
 
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
-            string sceneLower = sceneName.ToLowerInvariant();
-            bool expectedTeardown = _applicationQuitting || !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
+            bool expectedTeardown = _applicationQuitting || !Application.isPlaying || SceneHelpers.IsMenuScene(sceneName);
             if (expectedTeardown)
                 Log?.LogDebug($"[Lifecycle] {PluginInfo.PLUGIN_NAME} OnDestroy during expected teardown (scene: {sceneName})");
             else
@@ -115,7 +114,7 @@ namespace HavensRespec
         {
             Log?.LogDebug($"[Respec] Scene loaded: {scene.name}");
 
-            if (scene.name == "MainMenu" || scene.name == "Bootstrap")
+            if (SceneHelpers.IsMenuScene(scene.name))
                 return;
 
             EnsureModReady();
@@ -271,8 +270,7 @@ namespace HavensRespec
         private void OnDestroy()
         {
             string sceneName = SceneManager.GetActiveScene().name ?? string.Empty;
-            string sceneLower = sceneName.ToLowerInvariant();
-            bool expectedTeardown = !Application.isPlaying || sceneLower.Contains("menu") || sceneLower.Contains("title");
+            bool expectedTeardown = !Application.isPlaying || SceneHelpers.IsMenuScene(sceneName);
             if (expectedTeardown)
                 Plugin.Log?.LogDebug("[PersistentRunner] OnDestroy during app quit/menu unload (expected).");
             else
