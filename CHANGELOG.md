@@ -10,6 +10,11 @@ Notes for **players and release readers**. Per-mod blurbs and upstream metadata 
 - **New:** Replace any NPC's dialogue portrait with your own image. Put images in `gallery/_npcs/<NpcName>/` using the same file names as your own portrait (`spring.png`, `summer.png`, ... `costume.png`), or drop a single `gallery/_npcs/<NpcName>.png` for every look. NPCs without images keep their original portrait. A folder is created for each NPC you talk to so you can see the exact name, and Ctrl+F8 reloads NPC images too. Turn it off with `ReplaceNpcPortraits` under `[NPCs]` in the config.
 - **New:** Give an NPC as many portraits as you like and switch between them at will. Each subfolder of an NPC's folder is another portrait (`gallery/_npcs/Lynn/Witch/`, `gallery/_npcs/Lynn/Anime/`). While talking to that NPC, press **Ctrl+F7** to switch to the next one, then the original portrait, then around again (hold Shift to go back). Your pick is remembered for each NPC between sessions in `gallery/_npcs/portrait-choices.txt`. Change the hotkey with `SwitchNpcPortraitKey` / `SwitchNpcPortraitModifier` under `[NPCs]`.
 
+**Haven's Mirror** — player portrait size and layering (AZR-751)
+- **Fix:** Your dialogue portrait no longer covers the dialogue text. It now sits behind the dialogue box, like NPC portraits.
+- **Fix:** Your portrait stays the same size and in the same spot for every NPC. Before, it copied each NPC portrait's size and position, so it grew, shrank, or moved between conversations.
+- **New:** Change your portrait's size with `PlayerPortraitHeightPercent` under `[Layout]` in the config (percent of screen height, default 45). You no longer need to pad your image with transparent space to make it smaller.
+
 **Gifting Assistant** — fog of war mode
 - **New:** Fog of war is **on by default**. Each NPC's loved and liked gifts stay hidden (shown as **+N ?**) until you discover them by giving that item to the NPC. Discoveries are saved per character, and a gift the NPC refuses (already gifted today) doesn't count.
 - **Turn it off:** open `BepInEx/config/GiftingAssistant.cfg` and set `FogOfWar = false` under `[Display]` to see every gift right away, as before.
