@@ -39,6 +39,7 @@ Drop custom PNG or JPG bust portraits into a gallery folder and see your farmer 
 [list]
 [*][b]General.Enabled[/b] - Master toggle
 [*][b]ForcedLook[/b] - Optional NPC bust look override
+[*][b]Layout.PlayerPortraitHeightPercent[/b] - Height of your dialogue portrait as a percent of the screen (default 45, 20-70)
 [*][b]NPCs.ReplaceNpcPortraits[/b] - Turn custom NPC portraits on or off
 [*][b]NPCs.SwitchNpcPortraitKey[/b] / [b]SwitchNpcPortraitModifier[/b] - Hotkey to switch an NPC's portrait (default Ctrl+F7)
 [*][b]Hotkeys[/b] - Portrait reload (default Ctrl+F8)

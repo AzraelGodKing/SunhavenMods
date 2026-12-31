@@ -21,6 +21,7 @@ namespace HavensMirror.Config
         public static ConfigEntry<KeyCode> SwitchNpcPortraitModifier { get; private set; }
         public static ConfigEntry<KeyCode> SwitchNpcPortraitKey { get; private set; }
         public static ConfigEntry<bool> NotifyOnNpcPortraitSwitch { get; private set; }
+        public static ConfigEntry<int> PlayerPortraitHeightPercent { get; private set; }
 
         public static void Bind(ConfigFile config)
         {
@@ -105,6 +106,15 @@ namespace HavensMirror.Config
                 "NotifyOnNpcPortraitSwitch",
                 true,
                 "Show an in-game notification naming the portrait you switched to.");
+
+            PlayerPortraitHeightPercent = config.Bind(
+                "Layout",
+                "PlayerPortraitHeightPercent",
+                45,
+                new ConfigDescription(
+                    "Height of your dialogue portrait as a percent of the screen height. " +
+                    "The portrait stands on the bottom of the screen, behind the dialogue box, at the same size for every NPC.",
+                    new AcceptableValueRange<int>(20, 70)));
         }
     }
 }

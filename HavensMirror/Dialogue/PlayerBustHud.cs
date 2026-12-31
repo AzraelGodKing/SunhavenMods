@@ -14,21 +14,24 @@ namespace HavensMirror.Dialogue
     /// Draws the player's gallery bust on the LEFT half of the dialogue screen.
     /// Vanilla <c>DialogueController._bust</c> lives under <c>BustOffset</c> at a right-biased
     /// anchored X (~512). Parenting under that node (or mirroring NPC X) stacks the player on
-    /// the NPC. Placement is always under the root Canvas in canvas-local space: fixed left X,
-    /// Y from NPC world center; height matches NPC rect height with width from sprite aspect
-    /// (full-body PNGs — never SetNativeSize / never mask-crop).
+    /// the NPC. Placement: fixed left X, bottom edge on the bottom of the screen, height a fixed
+    /// share of the screen (config) with width from sprite aspect (full-body PNGs — never
+    /// SetNativeSize / never mask-crop). Size and Y deliberately do NOT follow the NPC bust:
+    /// vanilla SetNativeSize()s every NPC sprite and adds a per-NPC offset, so copying it made
+    /// the player portrait grow, shrink and jump between NPCs (AZR-751).
+    /// Draw order: inserted just before the dialogue box's branch so the box (and its text)
+    /// draws over the portrait, like vanilla NPC busts.
     /// </summary>
     public sealed class PlayerBustHud : MonoBehaviour
     {
         private const float LeftMargin = 24f;
         private const float LeftFraction = 0.15f;
-        /// <summary>Typical NPC dialogue bust height when no NPC Image is available.</summary>
-        private const float FallbackBustHeight = 250f;
         private const float FallbackAspect = 0.83f;
         /// <summary>Longer than vanilla's 0.02s CancelDialogue hide delay.</summary>
         private const float HideCheckDelay = 0.1f;
-        /// <summary>Never taller than this share of the canvas, whatever the NPC rect reports.</summary>
-        private const float MaxHeightFraction = 0.6f;
+        private const int DefaultHeightPercent = 45;
+        /// <summary>Wide portraits are shrunk so they never take more than this share of the screen width.</summary>
+        private const float MaxWidthFraction = 0.3f;
         /// <summary>How long Present waits for the NPC bust to appear before giving up.</summary>
         private const float NpcWaitSeconds = 3f;
 
@@ -41,8 +44,15 @@ namespace HavensMirror.Dialogue
         private RectTransform _rect;
         private bool _ready;
         private Image _npcBust;
+        private Image _dialogueBox;
         private Coroutine _relayoutRoutine;
         private Coroutine _hideRoutine;
+        // Last inputs PlaceOnLeftHalf used; the visibility watch re-lays out when they change
+        // (window resize, UI scale, or a scale tween on the dialogue UI that was mid-way at Present).
+        private Vector3 _laidOutParentScale;
+        private int _laidOutScreenW;
+        private int _laidOutScreenH;
+        private int _laidOutHeightPercent;
 
         /// <summary>
         /// Attach to the DialogueController host (preferred) or any dialogue UI root.
@@ -91,7 +101,7 @@ namespace HavensMirror.Dialogue
 
         private bool TryResolveNpcBust()
         {
-            if (_npcBust != null)
+            if (_npcBust != null && _dialogueBox != null)
                 return true;
 
             try
@@ -99,7 +109,7 @@ namespace HavensMirror.Dialogue
                 Type dialogueType = AccessTools.TypeByName("Wish.DialogueController")
                                      ?? AccessTools.TypeByName("DialogueController");
                 if (dialogueType == null)
-                    return false;
+                    return _npcBust != null;
 
                 object controller = null;
                 FieldInfo instanceField = AccessTools.Field(dialogueType, "Instance");
@@ -114,7 +124,17 @@ namespace HavensMirror.Dialogue
                 }
 
                 if (controller == null)
-                    return false;
+                    return _npcBust != null;
+
+                if (_dialogueBox == null)
+                {
+                    FieldInfo boxField = AccessTools.Field(dialogueType, "_dialogueBox");
+                    if (boxField != null)
+                        _dialogueBox = boxField.GetValue(controller) as Image;
+                }
+
+                if (_npcBust != null)
+                    return true;
 
                 FieldInfo bustField = AccessTools.Field(dialogueType, "_bust")
                                       ?? AccessTools.Field(dialogueType, "bust")
@@ -176,11 +196,49 @@ namespace HavensMirror.Dialogue
         }
 
         /// <summary>
-        /// Root canvas (or DialogueController) — never BustOffset / never NPC's parent.
+        /// Lowest common ancestor of the NPC bust and the dialogue box, plus the child of it that
+        /// holds the box. Inserting the player bust right before that child puts it behind the box
+        /// (and its text) in draw order, the way vanilla NPC busts sit. False when either is unknown.
+        /// </summary>
+        private bool TryResolveBehindBox(out RectTransform parent, out Transform boxBranch)
+        {
+            parent = null;
+            boxBranch = null;
+            if (_npcBust == null || _dialogueBox == null)
+                return false;
+
+            Transform box = _dialogueBox.transform;
+            for (Transform a = _npcBust.transform.parent; a != null; a = a.parent)
+            {
+                if (!box.IsChildOf(a))
+                    continue;
+
+                // Bust drawn inside the box itself — no sibling slot behind it.
+                if (a == box || !(a is RectTransform rt) || IsBustOffset(rt) || IsUnderBustOffset(rt))
+                    return false;
+
+                Transform branch = box;
+                while (branch.parent != a)
+                    branch = branch.parent;
+
+                parent = rt;
+                boxBranch = branch;
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Common parent of NPC bust and dialogue box when known, else root canvas (or
+        /// DialogueController) — never BustOffset / never NPC's parent.
         /// </summary>
         private RectTransform ResolveLayoutParent()
         {
             TryResolveNpcBust();
+
+            if (TryResolveBehindBox(out RectTransform behindBoxParent, out _))
+                return behindBoxParent;
 
             Canvas canvas = null;
             if (_npcBust != null)
@@ -246,8 +304,6 @@ namespace HavensMirror.Dialogue
             if (_rect == null || _image == null)
                 return;
 
-            TryResolveNpcBust();
-            RectTransform npcRect = _npcBust != null ? _npcBust.rectTransform : null;
             RectTransform layoutParent = ResolveLayoutParent();
             Canvas canvas = layoutParent != null ? layoutParent.GetComponentInParent<Canvas>() : null;
             if (canvas != null && canvas.rootCanvas != null)
@@ -263,40 +319,27 @@ namespace HavensMirror.Dialogue
             _rect.localScale = Vector3.one;
             _rect.localRotation = Quaternion.identity;
 
-            Vector2 size = ResolvePlayerSize(npcRect);
-            _rect.sizeDelta = size;
-
             Camera eventCam = null;
             if (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay)
                 eventCam = canvas.worldCamera;
 
-            // size is in canvas units; screen math below is in pixels. Convert so a large UI scale
-            // (canvas scale factor > 1) does not push the bust off the left edge or onto the NPC.
-            float halfWidthPx = size.x * 0.5f * CanvasUnitsToPixels(layoutParent, eventCam);
+            // Size is chosen in screen pixels, then converted to parent-local units so the in-game
+            // UI scale (canvas scale factor) does not change how big the portrait looks.
+            float unitsToPx = CanvasUnitsToPixels(layoutParent, eventCam);
+            Vector2 sizePx = ResolvePlayerSizePixels();
+            Vector2 size = sizePx / unitsToPx;
+            _rect.sizeDelta = size;
+
+            float halfWidthPx = sizePx.x * 0.5f;
             float screenX = Mathf.Max(Screen.width * LeftFraction, halfWidthPx + LeftMargin);
             // Hard cap: stay in the left 45% of the screen.
             float screenMaxX = Screen.width * 0.45f - halfWidthPx;
             if (screenX > screenMaxX)
                 screenX = Mathf.Max(halfWidthPx + LeftMargin, screenMaxX);
 
-            float screenY;
-            if (npcRect != null)
-            {
-                Vector3 npcWorldCenter = npcRect.TransformPoint(npcRect.rect.center);
-                Vector2 npcScreen = RectTransformUtility.WorldToScreenPoint(eventCam, npcWorldCenter);
-                screenY = npcScreen.y;
-            }
-            else
-            {
-                screenY = Screen.height * 0.5f;
-            }
-
-            // Keep the whole bust on screen (a stale or oversized NPC rect once pinned it to the bottom).
-            float halfHeightPx = size.y * 0.5f * CanvasUnitsToPixels(layoutParent, eventCam);
-            if (Screen.height > halfHeightPx * 2f)
-                screenY = Mathf.Clamp(screenY, halfHeightPx, Screen.height - halfHeightPx);
-            else
-                screenY = Screen.height * 0.5f;
+            // Stand on the bottom of the screen like vanilla busts; the dialogue box draws over
+            // the lower part. Never follow the NPC's per-sprite height/offset (AZR-751).
+            float screenY = sizePx.y * 0.5f;
 
             Vector2 screenPoint = new Vector2(screenX, screenY);
             Vector2 localPoint;
@@ -304,23 +347,18 @@ namespace HavensMirror.Dialogue
                 && RectTransformUtility.ScreenPointToLocalPointInRectangle(
                     layoutParent, screenPoint, eventCam, out localPoint))
             {
-                _rect.anchoredPosition = localPoint;
+                // localPoint is relative to the parent's pivot; center anchors measure from the
+                // parent's rect center. Same thing for the root canvas, not for a pivoted panel.
+                _rect.anchoredPosition = localPoint - layoutParent.rect.center;
             }
             else
             {
-                // Fallback if conversion fails: left fraction of parent rect (still never NPC.x).
+                // Fallback if conversion fails: bottom-left of parent rect (still never NPC.x).
                 Rect canvasRect = layoutParent != null
                     ? layoutParent.rect
                     : new Rect(-960f, -540f, 1920f, 1080f);
-                float x = canvasRect.xMin + canvasRect.width * LeftFraction;
-                float y = 0f;
-                if (npcRect != null && layoutParent != null)
-                {
-                    Vector3 npcWorldCenter = npcRect.TransformPoint(npcRect.rect.center);
-                    Vector3 npcLocal = layoutParent.InverseTransformPoint(npcWorldCenter);
-                    y = npcLocal.y - canvasRect.center.y;
-                }
-
+                float x = canvasRect.xMin + canvasRect.width * LeftFraction - canvasRect.center.x;
+                float y = canvasRect.yMin + size.y * 0.5f - canvasRect.center.y;
                 _rect.anchoredPosition = new Vector2(x, y);
             }
 
@@ -328,7 +366,55 @@ namespace HavensMirror.Dialogue
             _image.color = Color.white;
             _image.preserveAspect = true;
             _image.raycastTarget = false;
+            ApplyDrawOrder();
+
+            _laidOutParentScale = layoutParent != null ? layoutParent.lossyScale : Vector3.one;
+            _laidOutScreenW = Screen.width;
+            _laidOutScreenH = Screen.height;
+            _laidOutHeightPercent = HeightPercent();
+        }
+
+        /// <summary>
+        /// Behind the dialogue box when its branch shares our parent; otherwise on top of the
+        /// fallback parent (root canvas) as before.
+        /// </summary>
+        private void ApplyDrawOrder()
+        {
+            if (TryResolveBehindBox(out RectTransform parent, out Transform boxBranch) && _rect.parent == parent)
+            {
+                int target = boxBranch.GetSiblingIndex();
+                int current = _rect.GetSiblingIndex();
+                if (current == target - 1)
+                    return;
+                // SetSiblingIndex removes first, so moving down from above shifts the target by one.
+                if (current < target)
+                    target--;
+                _rect.SetSiblingIndex(target);
+                return;
+            }
+
             _rect.SetAsLastSibling();
+        }
+
+        private static int HeightPercent()
+        {
+            int pct = MirrorOptions.PlayerPortraitHeightPercent != null
+                ? MirrorOptions.PlayerPortraitHeightPercent.Value
+                : DefaultHeightPercent;
+            return Mathf.Clamp(pct, 20, 70);
+        }
+
+        /// <summary>True when the screen, UI scale or config changed since the last layout.</summary>
+        private bool LayoutInputsChanged()
+        {
+            if (_rect == null)
+                return false;
+
+            Vector3 scale = _rect.parent != null ? _rect.parent.lossyScale : Vector3.one;
+            return Screen.width != _laidOutScreenW
+                   || Screen.height != _laidOutScreenH
+                   || HeightPercent() != _laidOutHeightPercent
+                   || (scale - _laidOutParentScale).sqrMagnitude > 1e-8f;
         }
 
         /// <summary>Screen pixels per local unit of <paramref name="space"/> along X (1 when unknown).</summary>
@@ -344,43 +430,14 @@ namespace HavensMirror.Dialogue
         }
 
         /// <summary>
-        /// Match NPC bust height on screen; width from gallery sprite aspect.
+        /// On-screen size in pixels: a fixed share of the screen height (config), width from the
+        /// gallery sprite aspect, shrunk if that would exceed <see cref="MaxWidthFraction"/> of the
+        /// screen width. Independent of the NPC so it is the same for every conversation.
         /// Full-body PNGs must not use SetNativeSize (huge pixels → screen crop).
         /// </summary>
-        private Vector2 ResolvePlayerSize(RectTransform npcRect)
+        private Vector2 ResolvePlayerSizePixels()
         {
-            float targetHeight = FallbackBustHeight;
-
-            if (npcRect != null)
-            {
-                // Measure the NPC bust in the player's parent space (root canvas). rect.height is in
-                // the NPC's own local units, which differ from canvas units whenever BustOffset or
-                // another ancestor is scaled (e.g. the in-game UI scale slider).
-                float h = 0f;
-                if (_rect != null && _rect.parent is RectTransform parent)
-                {
-                    Vector3[] corners = new Vector3[4];
-                    npcRect.GetWorldCorners(corners);
-                    Vector3 local0 = parent.InverseTransformPoint(corners[0]);
-                    Vector3 local1 = parent.InverseTransformPoint(corners[1]);
-                    h = Mathf.Abs(local1.y - local0.y);
-                }
-
-                if (h <= 1f)
-                    h = Mathf.Abs(npcRect.rect.height);
-                if (h <= 1f)
-                    h = Mathf.Abs(npcRect.sizeDelta.y);
-
-                if (h > 1f)
-                    targetHeight = h;
-            }
-
-            if (_rect != null && _rect.parent is RectTransform space)
-            {
-                float maxHeight = Mathf.Abs(space.rect.height) * MaxHeightFraction;
-                if (maxHeight > 1f && targetHeight > maxHeight)
-                    targetHeight = maxHeight;
-            }
+            float height = Screen.height * (HeightPercent() / 100f);
 
             float aspect = FallbackAspect;
             if (_image != null && _image.sprite != null)
@@ -390,7 +447,15 @@ namespace HavensMirror.Dialogue
                     aspect = sr.width / sr.height;
             }
 
-            return new Vector2(targetHeight * aspect, targetHeight);
+            float width = height * aspect;
+            float maxWidth = Screen.width * MaxWidthFraction;
+            if (width > maxWidth && aspect > 0.0001f)
+            {
+                width = maxWidth;
+                height = width / aspect;
+            }
+
+            return new Vector2(width, height);
         }
 
         /// <summary>True when the vanilla NPC bust is on screen with a sprite and a real size.</summary>
@@ -429,6 +494,20 @@ namespace HavensMirror.Dialogue
             }
         }
 
+        private void SuppressIfStale()
+        {
+            if (_image != null && _relayoutRoutine == null && !IsNpcBustShowing())
+                _image.enabled = false;
+        }
+
+        private void RelayoutIfInputsChanged()
+        {
+            if (_relayoutRoutine != null || _image == null || !_image.gameObject.activeSelf)
+                return;
+            if (LayoutInputsChanged())
+                PlaceOnLeftHalf();
+        }
+
         /// <summary>
         /// Lives on the player bust GameObject so it ticks exactly while the bust is visible,
         /// even if the DialogueController host is inactive.
@@ -441,6 +520,11 @@ namespace HavensMirror.Dialogue
             private void OnEnable()
             {
                 _npcGoneSince = -1f;
+                // Under the dialogue UI this object goes inactive with it, so a close that skips
+                // CancelDialogue leaves it activeSelf. If the UI comes back without Present and
+                // without an NPC portrait, do not flash the stale bust; Update hides it (AZR-740).
+                if (Hud != null)
+                    Hud.SuppressIfStale();
             }
 
             private void Update()
@@ -452,6 +536,7 @@ namespace HavensMirror.Dialogue
                 }
 
                 Hud.TickVisibleWatch(ref _npcGoneSince);
+                Hud.RelayoutIfInputsChanged();
             }
         }
 
@@ -590,7 +675,10 @@ namespace HavensMirror.Dialogue
 
             PlaceOnLeftHalf();
             if (_image != null)
+            {
+                _image.enabled = true;
                 _image.gameObject.SetActive(true);
+            }
 
             if (!_loggedLayout && _rect != null)
             {
